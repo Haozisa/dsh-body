@@ -4,8 +4,9 @@
 
 | 项目 | 当前证据 | 尚未覆盖 |
 | --- | --- | --- |
-| Windows + DSH 0.2.2-rc.5 / 0.3.0-rc.2 + Node 24.21.0 | 2026-12-16 用 alpha.30 发行包在全新隔离目录与 web 配置各做一次真实 plugin add 并启动：未登录访问返回 401，登录后 /body/public/config、/body/state.json、/body/public/room 和立绘均返回 200 | 桌面打包版（Electron）安装、真实模型对话、长期运行；0.3.0-rc.2 官方要求 Node ^24.22.3，本次用 24.21.0 仅验证启动 |
-| Windows + DSH 0.2.1-rc.2 + Node 22.18.0 / 24.21.0 | 内置 web 配置隔离安装启动；停用后接口撤下；重启用复用小窝和余额 | 其他宿主版本与桌面打包方式 |
+| Windows + DSH Desktop (Electron) 0.2.1-rc.2（内置 Node 24.21.0 / pnpm 11.28.5） | 2026-12-16 用 alpha.30 发行包在全新隔离 `DSH_HOME` 与 `--user-data-dir` 完成桌面端 `desktop` profile 初始化、`dsh plugin --profile desktop add` 安装与实际 Electron 启动：未登录返回 401，登录后 `/body/public/config`、`/body/state.json`、`/body/public/room` 与立绘均返回 200，无启动报错 | 其他版本桌面打包版（如 0.2.2-rc.5 / 0.3.0-rc.2 Electron 客户端）与桌面端长期真实模型对话 |
+| Windows + DSH 0.2.2-rc.5 / 0.3.0-rc.2 + Node 24.21.0 | 2026-12-16 用 alpha.30 发行包在全新隔离目录与 web 配置各做一次真实 plugin add 并启动：未登录访问返回 401，登录后 /body/public/config、/body/state.json、/body/public/room 和立绘均返回 200 | 对应版本的桌面打包版（Electron）、真实模型对话、长期运行；0.3.0-rc.2 官方要求 Node ^24.22.3，本次用 24.21.0 仅验证启动 |
+| Windows + DSH 0.2.1-rc.2 + Node 22.18.0 / 24.21.0 | 内置 web 配置隔离安装启动；停用后接口撤下；重启用复用小窝和余额 | 其他宿主版本 |
 | DSH CLI 安装本地 TGZ | 在独立配置目录执行实际 plugin add，经 pnpm 离线安装后正常启动；未更改日常环境 | CLI 要求 PATH 中已有 pnpm；仅有 Node/npm 不足以保证安装命令可用 |
 | Node 22.13.0 | 身体代码测试通过；受测 DSH CLI 无法启动 | 不作为可安装环境；最低版本已提高至 22.18.0 |
 | Windows 本地自动测试 | 设置、人设、身体、商店、记忆读写、房间、成长、迁移及恢复检查 | 用户各自模型/提示词组合 |
