@@ -139,3 +139,17 @@ body_experiences 提供文字查询或 sourceId 原文读取；body_simple_life 
 Body默认使用内置轻量记忆。通用只读bodyMemoryAdapter v1的字段、来源隔离、撤销约定及限制见docs/MEMORY_EXTERNAL_GUIDE.md；Body设置内提供教程与Agent任务。features.memory控制外接意愿，local.experiences控制原话记录与采用，两者独立；迁移后外接关闭。本地Body事实保持唯一结算权威。
 
 记忆现独立为设置分类。v2写回按身体互动、房间经历、性格成长分别开启，默认全关。日常操作在Body面板，小窝配置保留在基础设置。
+
+## 0.2.0-alpha.32 状态查询
+
+省略参数时只返回当前摘要。改造旧脚本时按下表显式请求原返回值：
+
+| 工具 | 旧默认值 | 分类 |
+| --- | --- | --- |
+| body_scene_status | detail=full | pending、intents、contacts、activities、attempts、tasks |
+| body_room_status | detail=full | diaries、interactions、receipts、runs（范围与原快照相同） |
+| body_status | detail=brief | summary 为简报，full 另含统计与最近记录 |
+
+例如调用 body_scene_status 时传入 `{"detail":"intents","limit":4,"offset":0}`。items 从新到旧，nextOffset 为 null 时结束；否则将它作为下一次的 offset。每页最多 10 条，较长时提前分页；单条保留完整。场景状态在翻页期间可能更新，revision 变化时可从头重新读取。摘要 totals 包含各分类总量，当前任务可能同时计入 pending 总数。
+
+只在已授权会话和已启用的功能范围内读取。外部小窝适配器未启用时 body_scene_status 仍不可用。使用 ACP 时优先分页获取详情，不依赖服务端临时文件。大型单条或 full 仍可能超出宿主或模型的限制。

@@ -1,6 +1,6 @@
 {
   "name": "dsh-body",
-  "version": "0.2.0-alpha.31",
+  "version": "0.2.0-alpha.32",
   "description": "可自定义角色、按需启用玩法的 DSH 身体与成长插件",
   "license": "MIT",
   "type": "module",
