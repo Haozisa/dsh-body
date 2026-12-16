@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-body-qq-bridge-compat
+      name: dsh-body-qq-bridge-compat
+      disabled: true
+      config: {}

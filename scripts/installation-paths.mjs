@@ -1,0 +1,4 @@
+import fs from 'node:fs';import path from 'node:path';
+export function installationHome(value){if(!value||!path.isAbsolute(value))throw Error('请提供DSH配置目录的绝对路径');const home=path.resolve(value);if(home===path.parse(home).root)throw Error('不能把磁盘根目录作为DSH安装目录');return home}
+export function inside(root,value){const base=path.resolve(root),target=path.resolve(value);if(!target.startsWith(base+path.sep))throw Error('安装路径超出指定DSH目录');let current=base;for(const part of path.relative(base,target).split(path.sep)){current=path.join(current,part);if(fs.existsSync(current)&&fs.lstatSync(current).isSymbolicLink())throw Error('安装路径包含链接')}return target}
+export function noLinks(root){if(!fs.existsSync(root))return;if(fs.lstatSync(root).isSymbolicLink())throw Error('安装路径包含链接，请使用DSH插件管理器处理');if(fs.statSync(root).isDirectory())for(const name of fs.readdirSync(root))noLinks(path.join(root,name))}

@@ -1,0 +1,17 @@
+node_modules/
+*.tgz
+coverage/
+artifacts/
+.local/
+.env
+*credentials*
+*backup*/
+state.json
+sessions.jsonl
+
+# Personal character data and validation outputs
+body-public/
+runtime/
+profiles/
+validation*/
+*.log

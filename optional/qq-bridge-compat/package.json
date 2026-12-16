@@ -1,0 +1,22 @@
+{
+  "name": "dsh-body-qq-bridge-compat",
+  "version": "0.2.0-alpha.2",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "README.md",
+    "cordis.patch.yml",
+    "LICENSE",
+    "full.js"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "dsh-body": ">=0.2.0-alpha.11 <0.3.0"
+  }
+}

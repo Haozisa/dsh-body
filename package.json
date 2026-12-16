@@ -1,0 +1,54 @@
+{
+  "name": "dsh-body",
+  "version": "0.2.0-alpha.30",
+  "description": "可自定义角色、按需启用玩法的 DSH 身体与成长插件",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./engine": "./lib/engine.js",
+    "./client": "./lib/client.bundle.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./public-agent": "./lib/public-agent.js"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "files": [
+    "lib",
+    "src",
+    "test",
+    "scripts",
+    "assets",
+    "README.md",
+    "INTEGRATIONS.md",
+    "LICENSE",
+    "NOTICE.md",
+    "ASSETS.md",
+    "CHANGELOG.md",
+    "cordis.patch.yml",
+    "optional",
+    "MIGRATION.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "test:endurance": "node scripts/endurance.mjs",
+    "prepack": "npm run build && node scripts/check-package.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

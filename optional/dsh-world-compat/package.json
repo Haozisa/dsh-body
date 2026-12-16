@@ -1,0 +1,26 @@
+{
+  "name": "dsh-body-world-compat",
+  "version": "0.1.0-alpha.1",
+  "description": "Body 与 dsh-world 的可选协作适配，不接管世界调度和通信",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "adapter.js",
+    "README.md",
+    "LICENSE",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "peerDependencies": {
+    "dsh-body": ">=0.2.0-alpha.11 <0.3.0"
+  }
+}

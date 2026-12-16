@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-body-world-compat
+      name: dsh-body-world-compat
+      disabled: true

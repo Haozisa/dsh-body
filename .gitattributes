@@ -1,0 +1,5 @@
+# Preserve exact release bytes including original line endings.
+* -text
+*.png binary
+*.jpg binary
+*.webp binary
