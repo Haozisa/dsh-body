@@ -16,3 +16,7 @@ test('ACP errors do not become activity output',async()=>{
  await assert.rejects(invoke('antigravity-acp','Unable to produce the next assistant response because the supplied conversation JSON was truncated'),/INPUT_TRUNCATED/);
  await assert.rejects(invoke('antigravity-acp','x'.repeat(16001)),/OUTPUT_TOO_LARGE/);
 });
+
+test('ACP 中文截断提示不能作为结构化结果返回',async()=>{
+ await assert.rejects(invoke('antigravity-acp','消息被截断 <truncated 17,283 bytes>'),/INPUT_TRUNCATED/);
+});

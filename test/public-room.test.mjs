@@ -30,3 +30,15 @@ test('模型请求跨入身体休眠时段后不结算、不创建日记，已�
  const f=fixture(t);f.advance(11.5*3600000);f.behavior(()=>{f.advance(3600000);return {raw:JSON.stringify({activity:'draw',mood:'平静',diary:'不应结算',sourceIds:[],nextWakeMinutes:240}),usage:null}});
  await assert.rejects(()=>f.room.wake({requestId:'cross-sleep'}),/CURRENT_STATE/);assert.equal(f.commits(),0);assert.equal(f.room.status().diaries.length,0);assert.equal(f.room.store.read().runs.length,1);
 });
+
+test('ACP 截断回执不登记活动、日记或成长，重复请求不重复扣账',async t=>{
+ const a=fixture(t);
+ a.behavior(()=>({raw:'无法继续。<truncated 17283 bytes>'}));
+ await assert.rejects(a.room.wake({requestId:'truncated'}));
+ assert.equal(a.room.status().diaries.length,0);
+ assert.equal(a.commits(),0);
+ assert.equal(a.room.status().usedToday,1);
+ assert.equal(a.room.store.read().runs.at(-1).status,'failed');
+ await a.room.wake({requestId:'truncated'}).catch(()=>{});
+ assert.equal(a.calls(),1);
+});
