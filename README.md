@@ -1,15 +1,85 @@
-# Body · DSH 养成插件
+<div align="center">
 
-**0.2.0-alpha.30 · 公开测试 · 18+**　包含成人向插画与文字，仅面向成年人。角色均为虚构成年人。
+# 🐋 DSH · BODY
 
-给大肥鱼一个可以回去的小窝。你们的互动会改变身体状态，得到确认的经历还能慢慢影响她的偏好和性格。可以直接开始一段新的养成，也可以把 Body 接进已有的养鱼环境。
+### 给大肥鱼一个自己的身体、小窝与日常
 
-- **想体验养成**：在身体手账查看状态，陪她活动、挑选道具，回看共同经历。八套性格主题各有自己的立绘和界面，换主题不会改写成长记录。
-- **想从日常开始**：小窝会建立工作区、专属会话和日常预设，直接在那个会话里互动。后台活动按需开启。
-- **已有自己的角色**：轻量记忆、人设接管和性格成长可分别设置。小窝设计参考了 [dsh-world](https://github.com/chenkezhen480/dsh-world)，已有世界可通过可选适配包复用原来的家。
+[![Release](https://img.shields.io/github/v/release/Haozisa/dsh-body?include_prereleases&label=Release&color=4c8bf5)](https://github.com/Haozisa/dsh-body/releases)
+![Platform](https://img.shields.io/badge/Platform-DeepSeek_Harness-00b4d8)
+![Node](https://img.shields.io/badge/Node-22_|_24-5fa04e)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Adult](https://img.shields.io/badge/18+-仅限成年人-ff69b4)
 
-[安装与升级](docs/INSTALL_UPGRADE.md) · [联动说明](INTEGRATIONS.md) · [支持范围](docs/SUPPORT_MATRIX.md) · [排错](docs/TROUBLESHOOTING.md) · [更新记录](CHANGELOG.md)
+**公开测试版 · 绅士向 SLG 养成插件**
 
+[⬇️ 下载](https://github.com/Haozisa/dsh-body/releases) · [📘 安装与升级](docs/INSTALL_UPGRADE.md) · [🔗 联动说明](INTEGRATIONS.md) · [🛠️ 排错](docs/TROUBLESHOOTING.md) · [📝 更新记录](CHANGELOG.md)
+
+</div>
+
+> [!WARNING]
+> **18+ 内容提示**：本插件随包包含成人向插画与文字，仅面向成年人。所有角色均为虚构的成年人。
+
+---
+
+## ✦ 她不只是会聊天
+
+在 DSH 里，你们可以聊今天发生的事，也可以一起做点别的。
+
+打开 **身体手账**，看看她此刻的状态，选一项活动，或带上商店里的小道具。你们共同经历的每一件事，都可能悄悄改变她的偏好与性格。可以直接开始一段新的养成，也可以把 Body 接进已有的养鱼环境。
+
+## ✦ 功能一览
+
+| | |
+| --- | --- |
+| 🫧 **身体手账** | 查看状态、选择活动、使用商店道具、回看共同经历 |
+| 🌱 **性格成长** | 成长来自有来源的共同经历，换主题不会改写成长记录 |
+| 🎨 **八套主题** | 八种性格主题，各有自己的立绘与界面 |
+| 🏠 **专属小窝** | 自动建立工作区、专属会话和日常预设，新手开箱即用 |
+| 🌙 **自主生活** | 不聊天时也能安排虚构的独处日常，并写定时日记（默认关闭，可设预算） |
+| 🧠 **轻量记忆** | 内置记忆可关闭；人设接管与性格成长可分别设置 |
+| 🔗 **可选联动** | 适配 dsh-world 与 QQ-bridge，默认停用，按需启用 |
+
+> 💡 **第一次养鱼？** 小窝会替你准备好一切。
+> **已有自己的角色？** 轻量记忆、人设接管和性格成长都能单独开关。
+> 小窝的设计参考了 [dsh-world](https://github.com/chenkezhen480/dsh-world)，已有世界的用户可通过可选适配包复用原来的家。
+
+## 🚀 快速开始
+
+1. **下载**：到 [Releases](https://github.com/Haozisa/dsh-body/releases) 下载 `dsh-body-*.tgz`（主包，必装，**无需解压**）。
+2. **备份**：先备份已有的角色与配置。
+3. **安装**：在 DSH 网页插件管理器选择「安装本地 TGZ」，重启同一配置。也可以命令行安装：
+
+   ```text
+   dsh plugin --profile web add ./dsh-body-0.2.0-alpha.30.tgz --ignore-scripts
+   ```
+
+4. **首次设置**：左侧打开「Body」，进入「设置 → Body设置」，确认角色名称、人设负责人和模型，再试一次手动日常。
+
+| 安装包 | 用途 |
+| --- | --- |
+| `dsh-body-*.tgz` | ✅ 必装主插件 |
+| `dsh-body-world-compat-*.tgz` | 选装，适配 dsh-world 0.8.10 |
+| `dsh-body-qq-bridge-compat-*.tgz` | 选装，面向已有 QQ-bridge 的用户 |
+| `SHA256SUMS` | 安装包校验清单 |
+
+## 🧪 验证范围
+
+- Windows · DSH 0.2.1-rc.2 · Node.js 22 / 24，已测试全新安装、升级、卸载重装与存档恢复。
+- dsh-world 0.8.10 已做实际插件联动。
+- ⚠️ QQ 联动仅覆盖协议与绑定范围，**未验证真实消息投递**；模型链路使用模拟响应，**未做长时间真实运行测试**。
+
+## 🐞 反馈问题
+
+请到 [Issues](https://github.com/Haozisa/dsh-body/issues) 提供 Body 版本、启用的联动、复现步骤和已脱敏的错误信息。
+
+> [!CAUTION]
+> 请**勿**上传聊天记录、存档、登录链接或账号资料。
+
+---
+
+# 📖 详细说明
+
+以下为完整功能与设置文档。
 ## 使用方式
 
 安装Body发行包后，在DSH左侧打开「Body」。完整设置位于「设置 → Body设置」。名字、称呼、玩法、人设接管、立绘、存档和可选联动均在这里调整。
@@ -144,3 +214,4 @@ npm pack
 ### 不聊天时的自主生活与定时日记
 
 在Body设置的小窝配置中选择模型并开启后台自主生活，DSH保持运行时便会继续安排虚构独处日常。定时日记默认开启，默认香港时间22点；白天手记不会抵掉晚间回顾。日记在原有每日请求总上限内预留一次，默认总上限2时为1次普通请求加1次定时日记，不增加每日总预算。只读日记不执行身体活动，也不会因普通活动间隔或身体休眠而延后。若日记时间落在安静时段，或模型失败、预算已经用完，会明确保存系统资料留存，不能将其误当成角色自写日记。可在设置中关闭定时日记，恢复原活动预算分配。
+
