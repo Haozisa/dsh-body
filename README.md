@@ -50,7 +50,7 @@
 3. **安装**：在 DSH 网页插件管理器选择「安装本地 TGZ」，重启同一配置。也可以命令行安装：
 
    ```text
-   dsh plugin --profile web add ./dsh-body-0.2.0-alpha.33.tgz --ignore-scripts
+   dsh plugin --profile web add ./dsh-body-0.2.0-alpha.34.tgz --ignore-scripts
    ```
 
 4. **首次设置**：左侧打开「Body」，进入「设置 → Body设置」，确认角色名称、人设负责人和模型，再试一次手动日常。
@@ -61,6 +61,8 @@
 | `dsh-body-world-compat-*.tgz` | 选装，适配 dsh-world 0.8.10 |
 | `dsh-body-qq-bridge-compat-*.tgz` | 选装，面向已有 QQ-bridge 的用户 |
 | `SHA256SUMS` | 安装包校验清单 |
+
+**alpha.34 · 久别与重逢**：开启身体与性格成长后，较长的私聊间隔会逐渐影响角色的表达。不同性格有不同反应，重逢后逐渐缓和。小窝区分旧场景和当前活动。[触发条件、旧档补算与关闭方式](docs/RELATIONSHIP.md)
 
 **alpha.33 兼容更新**：修复部分 DSH 版本中插件已启用、小窝却无法启动的问题（`ctx.tools.schemas is not a function`）。更新主包后重启原配置即可。
 
@@ -139,10 +141,10 @@ QQ凭据由原插件管理，不进入Body迁移包；恢复后外置QQ联动暂
 
 ## 安装与隔离
 
-在 GitHub 的 **Releases** 中下载主包 `dsh-body-0.2.0-alpha.33.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
+在 GitHub 的 **Releases** 中下载主包 `dsh-body-0.2.0-alpha.34.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.33.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-0.2.0-alpha.34.tgz --ignore-scripts
 ```
 
 重启同一个 DSH 配置后，在左侧打开「Body」。示例适用于 DSH 自带的 `web` 配置；已有用户应先备份，按实际使用的网页配置名替换。**空白自定义配置不自带网页服务**，请先按[安装指南](docs/INSTALL_UPGRADE.md)初始化。命令行需要 pnpm 和 Node.js ≥ 22.18.0。已测 Windows / DSH 0.2.1-rc.2，见[支持范围](docs/SUPPORT_MATRIX.md)。

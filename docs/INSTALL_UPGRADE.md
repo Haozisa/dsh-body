@@ -18,7 +18,7 @@
 4. 通过 DSH 插件管理器安装本地 TGZ，或在下载目录运行（将 `web` 换成实际的网页配置名）：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.33.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-0.2.0-alpha.34.tgz --ignore-scripts
 ```
 
 5. 按 DSH 提示重新启动该 profile。打开「设置 → Body设置」，填写名字、称呼，保存。身体页面在左侧「Body」。
@@ -38,7 +38,7 @@ dsh body-try --from-default-profile web
 **此命令会重建指定配置，不要用于已有配置。** 确认网页能打开后停止该测试实例，在下载目录安装，再正常启动：
 
 ```text
-dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.33.tgz --ignore-scripts
+dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.34.tgz --ignore-scripts
 dsh body-try
 ```
 
