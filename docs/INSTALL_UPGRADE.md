@@ -6,6 +6,10 @@
 
 最低 Node.js 版本为 22.18.0。虽然身体代码测试在 22.13.0 上也通过，这个版本运行受测 DSH CLI 时会直接退出，没有启动服务，因此不列为可用安装环境。DSH 老版本不能仅凭版本号假定兼容，详见[支持范围](SUPPORT_MATRIX.md)。
 
+## 从 alpha.32 升级
+
+若遇到 `ctx.tools.schemas is not a function`，请在原来的 DSH 配置中更新 Body 主包并重启同一配置。不要删除小窝和存档。0.3.0-rc.2 / rc.3 请使用符合宿主要求的 Node（例如 24.22.3）。
+
 ## 首次安装
 
 1. 先安装并启动 DSH，确认它自己的网页、插件管理器和模型目录正常。若使用下面的命令行安装，先运行 `pnpm --version`：DSH 的 `plugin` 命令会转交给 pnpm，须确保它已安装并位于 PATH；仅安装 Node 和 npm 不一定包含 pnpm。pnpm 的安装方式使用其[官方说明](https://pnpm.io/installation)。
@@ -14,7 +18,7 @@
 4. 通过 DSH 插件管理器安装本地 TGZ，或在下载目录运行（将 `web` 换成实际的网页配置名）：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.32.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-0.2.0-alpha.33.tgz --ignore-scripts
 ```
 
 5. 按 DSH 提示重新启动该 profile。打开「设置 → Body设置」，填写名字、称呼，保存。身体页面在左侧「Body」。
@@ -34,7 +38,7 @@ dsh body-try --from-default-profile web
 **此命令会重建指定配置，不要用于已有配置。** 确认网页能打开后停止该测试实例，在下载目录安装，再正常启动：
 
 ```text
-dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.32.tgz --ignore-scripts
+dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.33.tgz --ignore-scripts
 dsh body-try
 ```
 

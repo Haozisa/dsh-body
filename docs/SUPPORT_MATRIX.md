@@ -1,9 +1,10 @@
 # 支持范围与验证边界
 
-当前发行候选为 alpha.32。下表保留已有验收的版本边界，不承诺所有名字相同的插件、分支或未来版本均兼容。
+当前发行候选为 alpha.33。下表保留已有验收的版本边界，不承诺所有名字相同的插件、分支或未来版本均兼容。
 
 | 项目 | 当前证据 | 尚未覆盖 |
 | --- | --- | --- |
+| Windows + DSH 0.3.0-rc.2 / rc.3 + Node 24.22.3 | alpha.33：web 配置隔离安装、小窝就绪、面板加载、停用再启用 | 这两个版本的 Electron 客户端、真实模型调用、长时间运行 |
 | Windows + DSH Desktop (Electron) 0.2.1-rc.2（内置 Node 24.21.0 / pnpm 11.28.5） | 2026-12-16 用 alpha.30 发行包在全新隔离 `DSH_HOME` 与 `--user-data-dir` 完成桌面端 `desktop` profile 初始化、`dsh plugin --profile desktop add` 安装与实际 Electron 启动：未登录返回 401，登录后 `/body/public/config`、`/body/state.json`、`/body/public/room` 与立绘均返回 200，无启动报错 | 其他版本桌面打包版（如 0.2.2-rc.5 / 0.3.0-rc.2 Electron 客户端）与桌面端长期真实模型对话 |
 | Windows + DSH 0.2.2-rc.5 / 0.3.0-rc.2 + Node 24.21.0 | 2026-12-16 用 alpha.30 发行包在全新隔离目录与 web 配置各做一次真实 plugin add 并启动：未登录访问返回 401，登录后 /body/public/config、/body/state.json、/body/public/room 和立绘均返回 200 | 对应版本的桌面打包版（Electron）、真实模型对话、长期运行；0.3.0-rc.2 官方要求 Node ^24.22.3，本次用 24.21.0 仅验证启动 |
 | Windows + DSH 0.2.1-rc.2 + Node 22.18.0 / 24.21.0 | 内置 web 配置隔离安装启动；停用后接口撤下；重启用复用小窝和余额 | 其他宿主版本 |
