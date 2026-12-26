@@ -24,14 +24,15 @@
     function readLocalBodyUi(fallback){var ui=Object.assign({theme:'light',motion:'on',sfx:'on',emergency:false,customTheme:'auto'},fallback||{});try{var theme=localStorage.getItem('body-public-theme'),motion=localStorage.getItem('body-public-yandere-motion'),sfx=localStorage.getItem('body-public-sfx'),ct=localStorage.getItem('body-public-custom-theme');if(['light','dark','auto'].includes(theme))ui.theme=theme;if(['on','auto','off'].includes(motion))ui.motion=motion;if(['on','muted'].includes(sfx))ui.sfx=sfx;if(['auto','default','yandere','intimate_siren','tsundere','scheming','soft_sister','melancholy','maternal_mother','mesugaki'].includes(ct))ui.customTheme=ct;ui.emergency=localStorage.getItem('body-public-ui-emergency')==='1'}catch(e){}return ui}
     function applyBodyUi(ui){if(!ui)return;try{localStorage.setItem('body-public-theme',ui.theme);localStorage.setItem('body-public-yandere-motion',ui.motion);localStorage.setItem('body-public-sfx',ui.sfx);if(ui.customTheme)localStorage.setItem('body-public-custom-theme',ui.customTheme);localStorage.setItem('body-public-ui-emergency',ui.emergency?'1':'0')}catch(e){}window.dispatchEvent(new CustomEvent('body-public-ui-restored',{detail:ui}))}
     var BODY_FEATURE_INFO={"body":{"what":"维护身体状态、体力与疲劳，并记录已经确认的身体互动。","off":"暂停身体玩法及相关事件记录，隐藏身体手账标签，同时停用依赖身体状态的玩具和泌乳；已有记录保留。","needs":"本机可用；模型参与互动时仍需正确配置模型与提示词。"},"shop":{"what":"使用插件内游戏点数购买物品，管理背包和已拥有的道具。","off":"停止购买和使用商店物品并隐藏商店入口，已有背包与交易记录保留。","needs":"游戏点数不是现金，不会产生真实付款。"},"toys":{"what":"启用虚构玩具的佩戴、遥控操作与相关挑战，并把已确认结果交给身体系统处理。","off":"隐藏遥控玩具标签与随身装备区，运行中设备停机，挑战重置；已购买道具保留。","needs":"需要开启身体状态；只模拟插件中的虚构道具。"},"lactation":{"what":"模拟泌乳、乳量变化和已确认的护理事件，与身体状态及相关物品联动。","off":"暂停泌乳专属计算与操作并隐藏泌乳卡片，原有数据保留。","needs":"需要开启身体状态；是虚构玩法，不是健康建议。"},"growth":{"what":"动态性格演化玩法（默认关闭）：根据有来源的共同经历沉淀理解，逐渐形成主导性格并触发主题变化。","off":"隐藏右侧「性格」标签，死守你的初始人设不发生偏移；已有认识与初始人设保留。","needs":"与初始人设完全独立；开启后如需注入动态变化，需同时开启初始人设注入或允许世界成长补充。"},"persona":{"what":"静态初始人设底座：在已授权的本角色私人会话中注入你填写的初始人设（不受性格成长开关影响）。","off":"停止Body初始人设注入，保留原角色文本；小窝的日常交流场景仍然有效。","needs":"与性格成长相互隔离，可单独使用；与其他人设插件同时管理时，应明确唯一的人设负责人。"},"stickers":{"what":"收藏相处中的高光瞬间、偏好与心情回想贴纸。","off":"隐藏右侧「回想贴纸」标签，已有贴纸记录保留。","needs":"本机可用，不消耗模型额度。"},"diagnostics":{"what":"展示事件同步、依赖与运行统计诊断面板（默认关闭）。","off":"隐藏右侧「统计诊断」标签，让主面板保持简洁。","needs":"排障或开发者自检时按需开启。"},"memory":{"what":"接入已适配的外部记忆，补充本角色可核验的经历来源。","off":"停止外部读取与写回，本机轻量记忆不因此关闭。","needs":"在「记忆」分类单独设置；三个写回开关默认全关。"},"room":{"what":"把日常生活交给已经适配的外部房间插件。","off":"关闭外部联动不会自动重新开启内置小窝；请在小窝配置中选择生活负责人。","needs":"需要匹配角色的房间适配器；启用后停用内置自主生活，避免两套日程同时运行。"},"autoReview":{"what":"检查已兼容QQ私聊中可能漏记的身体事件，交给模型判断，再按审核模式处理；会使用模型额度。","off":"不启动这类自动审核，不删除原始事件。","needs":"需要已适配的QQ通道、可用的私聊记录与宿主模型；仅打开开关不会自动完成桥接适配。"},"outreach":{"what":"让角色在合适时主动通过QQ联系你；会使用模型额度，并受休眠和冷却限制。","off":"不通过这条能力主动发送。","needs":"需要已适配且支持主动发送的QQ通道；仅支持回复或只读的接入无法使用。"}};
-    var BODY_OPTION_HELP={"identity.name":{"title":"角色名称","text":"用于身体面板、身份资料和专属会话显示。小窝名称留空时也会随角色名称变化；不会替换你在人设正文中手写的名字。"},"identity.owner":{"title":"对你的称呼","text":"告诉大肥鱼如何称呼你，例如昵称或名字。称呼本身不决定双方关系；恋人、朋友等关系请在日常预设中自行填写。"},"identity.preset":{"title":"功能方案","text":"这是玩法开关的组合：身体互动玩法开启身体、商店、玩具等；日常玩法关闭这些身体玩法，保留成长。切换会重设这组开关，保存后生效，不会删除已有数据，也不是切换模型或角色人设。"},"local.life":{"title":"简化生活","text":"提供画画、休息等本机虚构活动与计划。关闭后不能新增这类活动，旧记录保留；开启它不会自动调用模型或安排后台日程。后台自主活动要在小窝配置中另行开启。"},"local.interests":{"title":"生活兴趣","text":"给模型提供可参考的日常兴趣，可多选。勾选不会立即执行活动，也不代表真实打开游戏、播放视频或控制电脑。"},"local.maxRecords":{"title":"经历容量","text":"限制本角色轻量经历的记录条数，包含保留的旧记录；不是模型上下文长度。达到上限后停止新增，不会为腾位置自动删除旧记录。调低上限也不会裁剪已有经历。"},"local.dailyLimit":{"title":"每日生活活动上限","text":"限制简化生活每天可确认的活动次数，按UTC+8日期统计。与小窝每日模型请求预算分开计算；提高次数不代表会自动执行更多活动。"},"settings.save":{"title":"保存设置","text":"表单中的开关和数值修改后需保存才会生效；其他页面有独立保存按钮。保存本身不会调用模型、发送QQ或补演过去的活动。"},"assets.theme":{"title":"立绘主题槽位","text":"选择这张图片要保存到哪套主题中；这里只选上传位置，不会强制改变当前主题、人格或主题形成进度。未配置的主题图片会尝试回退到默认主题。"},"assets.phase":{"title":"立绘阶段槽位","text":"选择平静、微澜等五个阶段中的一个上传位置，不会改变身体数值。想配齐一套主题，需要分别上传五个阶段的图片。"},"assets.upload":{"title":"选择立绘文件","text":"选择文件后立即上传并替换当前主题与阶段槽位，不需要再点保存。支持PNG、JPEG、WebP，单张不超过8MB；图片随完整迁移包导出。"},"room.name":{"title":"小窝名称","text":"留空使用“角色名的小窝”，填写后使用你的自定义名称。启用后创建专属工作区和会话，后续复用原来的身份与记录；改名不会再创建一套。"},"room.enabled":{"title":"启用小窝","text":"准备本角色专属工作区、会话和房间入口。仅启用小窝不会开启后台模型活动；关闭后保留会话与经历，停止房间运行。"},"room.auto":{"title":"后台自主生活","text":"默认关闭。开启并选择可用模型后，即使你不聊天，大肥鱼也会依兴趣安排虚构独处活动。DSH需保持运行；普通活动遵守休眠、安静时段、间隔和预算，不会在重新上线后补演旧计划。"},"room.provider":{"title":"模型服务标识","text":"填写DSH已经配置的模型服务ID，而不是API密钥。可点“读取可用模型”查询宿主列表；读取列表本身不生成聊天。此设置用于小窝自主生活，不替换专属聊天会话所选的模型。"},"room.model":{"title":"模型标识","text":"填写上面服务中的模型ID，须与DSH返回的标识一致。服务或模型未配置时，小窝不能调用模型安排日常；单纯填写名称不会安装模型或验证额度。"},"room.maxDailyCalls":{"title":"每日模型请求总上限","text":"包含活动、手动回顾和定时日记，失败请求也计数，不会因补写而额外超支。开启定时日记后预留一次：上限2时最多1次普通请求加1次定时日记；上限1时优先保留日记。如需白天多次活动，请自行提高总上限。"},"room.minGapMinutes":{"title":"后台活动最短间隔","text":"限制普通自主活动的请求频率，不拖延到点的只读日记。模型给出的下一次活动计划通常不超过六小时；若你设置的最短间隔更长，则尊重你的设置。安静时段结束后再安排活动。"},"room.maxOutputTokens":{"title":"单次输出上限","text":"传给模型的单次输出token上限，范围256–4096。较小可能导致日记或结构化结果不完整；不包含输入token，也不是整次调用的固定费用。"},"room.quietStart":{"title":"安静时段开始","text":"按香港时间UTC+8填写0–23时。在这段时间内暂停后台自动唤醒；不等于禁止你手动聊天或手动安排日常。"},"room.quietEnd":{"title":"安静时段结束","text":"支持跨午夜，例如1时到9时；起止相同时不设置安静时段。角色休眠与其他限制仍独立生效。"},"room.diaryHour":{"title":"定时日记时间","text":"使用香港时间，每天到点检查一次。白天手记不抵扣这个回顾；回顾期间不改变身体、心情或活动闹钟。如果这个时间落在安静时段，则只保存已有资料，不请求模型。请安排在安静时段之外以获得角色自写日记。"},"memory.local":{"title":"内置轻量记忆","text":"仅用Body本机保留的原话、身体回执和生活记录提供可追溯来源，不需要外部插件。它不等于完整的记忆循环，不会自动整理任意工作区里的全部聊天。"},"memory.external":{"title":"连接外部记忆","text":"在本机记录之外读取已适配的外部记忆；本地记录仍保留。需要匹配本角色的记忆适配器，光选择此项不会安装或自动接通其他插件。"},"memory.record":{"title":"记录私人聊天原话","text":"采集已授权给本角色的私人会话原话，保留来源并区分你的自述与角色表达。关闭后暂停新增及使用这些聊天记录，已有文件不删除；不采集群聊或其他角色。"},"memory.write.body":{"title":"身体互动写回","text":"把确认过的身体结算及其修订、撤销发送到外部记忆。仅开身体玩法不会自动写回；关闭此项停止发送，不会删除对方已接收的记录。"},"memory.write.room":{"title":"房间经历写回","text":"发送房间活动、心声及其来源变化；个人日记保持主观标记，不会冒充你说过的话或客观事实。需要外部记忆读取与对方写入能力同时可用。"},"memory.write.growth":{"title":"性格成长写回","text":"发送已保存的成长理解、采用状态与后续修订或撤销，不是每次聊天都写一份人格。这个开关控制外部保存，不会单独启动成长或强制人设注入。"},"memory.sync":{"title":"同步已排队记录","text":"向当前已配置且可写的接收方发送符合开关的待办，可能向外部插件提供相关经历；不发QQ、不调用模型反思，也不自动补灌开启写回前的全部旧记录。"},"memory.retry":{"title":"按原编号重试","text":"用于接收结果不确定或被拒绝的记录，沿用原事件编号供对方去重。只允许当前接收方和仍有效的最新修订；请先查看回执原因，不能用重试恢复已撤销的旧版本。"},"memory.receipts":{"title":"写回状态","text":"queued为等待发送，sending为发送中，accepted为对方已接受，uncertain为结果未确认，rejected为被拒绝，cancelled为已取消。已接受不代表对方完成全部整理；结果不确定时不会自动反复发送。"},"memory.guide":{"title":"接入教程与Agent提示词","text":"教程说明适配接口、角色隔离与写回要求。复制提示词只复制文字，不会安装插件、修改对方记忆库或替你运行Agent；先保存当前接入选择再复制。"},"memory.search":{"title":"记忆查询","text":"只查询本角色当前可用的来源，不会创建新记忆或调用模型。可用关键词或记录中出现的日期文本检索；查看依据会沿原始编号查询来源，暂不可核验或已撤销的内容不会继续作为有效依据。"},"qq.provider":{"title":"现有QQ插件","text":"标记你准备适配的桥接插件，以生成相应教程。选择QQ-bridge或dsh-world不会自动安装兼容包；其他插件需要按教程完成身份、会话、提示词、工具与回复接入。"},"qq.owner":{"title":"主人QQ","text":"填写需要与本角色互动的本人QQ，供适配资料使用。这里填好不会自动登录QQ或证明桥接身份；实际适配仍须核验发送者与接收者。"},"qq.bot":{"title":"机器人QQ","text":"填写现有QQ插件正在使用的机器人账号，帮助Agent定位；不了解时可留空。Body不提供账号登录、扫码或消息传输服务。"},"qq.enabled":{"title":"允许外置QQ适配","text":"授予已完成适配的通道使用本角色Body能力的意愿。默认关闭；启用后仍需通道能力与身份校验通过，不能靠此开关直接兼容任意插件。"},"qq.guide":{"title":"QQ教程与Agent提示词","text":"先保存QQ方式和账号资料再复制提示词。复制只提供适配任务文本；由你的Agent按教程检查对方插件、隔离测试并验收实际回执，不会自动发送QQ。"},"world.enabled":{"title":"启用dsh-world兼容","text":"需要先安装并启用可选兼容包，再指定已存在的世界。启用会停用Body内置小窝自主生活，复用世界的生活负责人；以后关闭兼容也不会擅自重新开启Body后台活动。"},"world.id":{"title":"世界标识","text":"填写dsh-world实际使用的世界ID，例如default；可参考宿主返回的列表。这里填的是标识，不是角色昵称，改它不会创建新世界。"},"world.diaries":{"title":"引用世界日记","text":"把最近7篇世界日记作为可追溯的主观来源；成长仍引用的较早日记会继续核验。日记不是主人反馈，关闭或来源撤销后不能继续作为有效成长依据。"},"world.growth":{"title":"补充Body成长理解","text":"允许把有依据的Body成长认识附加到已授权的世界私聊，需同时开启性格成长。默认关闭，不替换世界基础人设或“我”文件。"},"world.owner":{"title":"世界原生QQ的主人账号","text":"仅用于从该世界的QQ通道接入指定主人的私聊，留空则不接入。群聊与其他联系人仍排除；世界自己的QQ账号和收发配置不在此修改。"},"world.qq":{"title":"允许世界QQ中的Body联动","text":"需已启用对应世界兼容、填写主人QQ并具备世界通道。它控制Body接入，不会替世界连接QQ，也不会接管世界的消息发送。"},"data.export":{"title":"导出完整迁移包","text":"下载本角色可迁移的数据文件，包含已保存设置、人设、立绘、经历和预算。未保存的表单草稿不在其中，请先到对应页面保存；模型服务密钥与其他插件数据库不随此包提供。"},"data.backup":{"title":"创建本机备份","text":"把当前已保存资料保存在本角色的本机备份目录，便于回退；不会自动下载到其他设备，也不会备份私人汐或任意外部插件的全部环境。"},"data.list":{"title":"查看备份","text":"列出此角色已有的本机备份，点击列表本身不会恢复；选择“恢复”并确认后才会覆盖当前角色资料。"},"data.import":{"title":"导入迁移包或旧版存档","text":"读取JSON文件，先检查角色标识、完整性和容量，再请求恢复确认。只能恢复相同角色标识；完整包最多256MB，立绘合计最多128MB，旧版包缺少的设置与素材按兼容规则保留。"},"data.restore":{"title":"恢复资料","text":"恢复会先备份当前资料，再替换对应记录；设备停机、角色休眠，自主活动及外部联动暂停，不重发历史消息或补演旧活动。模型预算会合并已消耗次数，不能靠恢复存档重置当日额度。"},"diagnostics.read":{"title":"诊断状态","text":"这里展示宿主是否能识别依赖服务及其原因，不会调用模型或发送QQ。“已就绪”不保证模型额度、通道在线或消息送达；实际调用与发送以对应运行回执为准。"},"daily.templates":{"title":"填入示例与恢复默认","text":"只替换当前编辑框的草稿，不会立即修改已保存人设或相处方式；确认内容后再点保存。重新读取则会用已保存内容替换当前草稿。"},"daily.preview":{"title":"已保存的注入预览","text":"分别展示日常模式、基础人设与成长补充当前会提供的内容。关闭某项会显示未注入；预览不会调用模型，未保存的编辑内容不会被提前使用。"},"room.diaryEnabled":{"title":"每日定时日记","text":"随后台自主生活运行，默认保留开启。在现有每日总预算中预留一次请求，白天的生活手记不会抵掉晚间日记。日记只回顾已有资料，不执行身体活动，日记本身不作为主人反馈；附带成长仍须满足原有证据与反思门槛；身体休眠不会阻止只读回顾。若安静时段、网络故障或预算已用完，会明确保存系统资料留存，不能冒充角色自写日记。"}};
+    var BODY_OPTION_HELP={"identity.name":{"title":"角色名称","text":"用于身体面板、身份资料和专属会话显示。小窝名称留空时也会随角色名称变化；不会替换你在人设正文中手写的名字。"},"identity.owner":{"title":"对你的称呼","text":"告诉大肥鱼如何称呼你，例如昵称或名字。称呼本身不决定双方关系；恋人、朋友等关系请在日常预设中自行填写。"},"identity.preset":{"title":"功能方案","text":"这是玩法开关的组合：身体互动玩法开启身体、商店、玩具等；日常玩法关闭这些身体玩法，保留成长。切换会重设这组开关，保存后生效，不会删除已有数据，也不是切换模型或角色人设。"},"local.life":{"title":"简化生活","text":"提供画画、休息等本机虚构活动与计划。关闭后不能新增这类活动，旧记录保留；开启它不会自动调用模型或安排后台日程。后台自主活动要在小窝配置中另行开启。"},"local.solitudeEvolution":{"title":"失联发酵与独处性格演变","text":"默认开启（需同时启用「性格成长」）。持续超过 48 小时未收到主人消息时，允许角色基于客观失联等待与独处积累触发内省和跨日性格演进；关闭后长时间不联系不会推动核心人格偏移。"},"local.interests":{"title":"生活兴趣","text":"给模型提供可参考的日常兴趣，可多选。勾选不会立即执行活动，也不代表真实打开游戏、播放视频或控制电脑。"},"local.maxRecords":{"title":"经历容量","text":"限制本角色轻量经历的记录条数，包含保留的旧记录；不是模型上下文长度。达到上限后停止新增，不会为腾位置自动删除旧记录。调低上限也不会裁剪已有经历。"},"local.dailyLimit":{"title":"每日生活活动上限","text":"限制简化生活每天可确认的活动次数，按UTC+8日期统计。与小窝每日模型请求预算分开计算；提高次数不代表会自动执行更多活动。"},"settings.save":{"title":"保存设置","text":"表单中的开关和数值修改后需保存才会生效；其他页面有独立保存按钮。保存本身不会调用模型、发送QQ或补演过去的活动。"},"assets.theme":{"title":"立绘主题槽位","text":"选择这张图片要保存到哪套主题中；这里只选上传位置，不会强制改变当前主题、人格或主题形成进度。未配置的主题图片会尝试回退到默认主题。"},"assets.phase":{"title":"立绘阶段槽位","text":"选择平静、微澜等五个阶段中的一个上传位置，不会改变身体数值。想配齐一套主题，需要分别上传五个阶段的图片。"},"assets.upload":{"title":"选择立绘文件","text":"选择文件后立即上传并替换当前主题与阶段槽位，不需要再点保存。支持PNG、JPEG、WebP，单张不超过8MB；图片随完整迁移包导出。"},"room.name":{"title":"小窝名称","text":"留空使用“角色名的小窝”，填写后使用你的自定义名称。启用后创建专属工作区和会话，后续复用原来的身份与记录；改名不会再创建一套。"},"room.enabled":{"title":"启用小窝","text":"准备本角色专属工作区、会话和房间入口。仅启用小窝不会开启后台模型活动；关闭后保留会话与经历，停止房间运行。"},"room.auto":{"title":"后台自主生活","text":"默认关闭。开启并选择可用模型后，即使你不聊天，大肥鱼也会依兴趣安排虚构独处活动。DSH需保持运行；普通活动遵守休眠、安静时段、间隔和预算，不会在重新上线后补演旧计划。"},"room.provider":{"title":"模型服务标识","text":"填写DSH已经配置的模型服务ID，而不是API密钥。可点“读取可用模型”查询宿主列表；读取列表本身不生成聊天。此设置用于小窝自主生活，不替换专属聊天会话所选的模型。"},"room.model":{"title":"模型标识","text":"填写上面服务中的模型ID，须与DSH返回的标识一致。服务或模型未配置时，小窝不能调用模型安排日常；单纯填写名称不会安装模型或验证额度。"},"room.maxDailyCalls":{"title":"每日模型请求总上限","text":"包含活动、手动回顾和定时日记，失败请求也计数，不会因补写而额外超支。开启定时日记后预留一次：上限2时最多1次普通请求加1次定时日记；上限1时优先保留日记。如需白天多次活动，请自行提高总上限。"},"room.minGapMinutes":{"title":"后台活动最短间隔","text":"限制普通自主活动的请求频率，不拖延到点的只读日记。模型给出的下一次活动计划通常不超过六小时；若你设置的最短间隔更长，则尊重你的设置。安静时段结束后再安排活动。"},"room.maxOutputTokens":{"title":"单次输出上限","text":"传给模型的单次输出token上限，范围256–4096。较小可能导致日记或结构化结果不完整；不包含输入token，也不是整次调用的固定费用。"},"room.quietStart":{"title":"安静时段开始","text":"按香港时间UTC+8填写0–23时。在这段时间内暂停后台自动唤醒；不等于禁止你手动聊天或手动安排日常。"},"room.quietEnd":{"title":"安静时段结束","text":"支持跨午夜，例如1时到9时；起止相同时不设置安静时段。角色休眠与其他限制仍独立生效。"},"room.diaryHour":{"title":"定时日记时间","text":"使用香港时间，每天到点检查一次。白天手记不抵扣这个回顾；回顾期间不改变身体、心情或活动闹钟。如果这个时间落在安静时段，则只保存已有资料，不请求模型。请安排在安静时段之外以获得角色自写日记。"},"memory.local":{"title":"内置轻量记忆","text":"仅用Body本机保留的原话、身体回执和生活记录提供可追溯来源，不需要外部插件。它不等于完整的记忆循环，不会自动整理任意工作区里的全部聊天。"},"memory.external":{"title":"连接外部记忆","text":"在本机记录之外读取已适配的外部记忆；本地记录仍保留。需要匹配本角色的记忆适配器，光选择此项不会安装或自动接通其他插件。"},"memory.record":{"title":"记录私人聊天原话","text":"采集已授权给本角色的私人会话原话，保留来源并区分你的自述与角色表达。关闭后暂停新增及使用这些聊天记录，已有文件不删除；不采集群聊或其他角色。"},"memory.write.body":{"title":"身体互动写回","text":"把确认过的身体结算及其修订、撤销发送到外部记忆。仅开身体玩法不会自动写回；关闭此项停止发送，不会删除对方已接收的记录。"},"memory.write.room":{"title":"房间经历写回","text":"发送房间活动、心声及其来源变化；个人日记保持主观标记，不会冒充你说过的话或客观事实。需要外部记忆读取与对方写入能力同时可用。"},"memory.write.growth":{"title":"性格成长写回","text":"发送已保存的成长理解、采用状态与后续修订或撤销，不是每次聊天都写一份人格。这个开关控制外部保存，不会单独启动成长或强制人设注入。"},"memory.sync":{"title":"同步已排队记录","text":"向当前已配置且可写的接收方发送符合开关的待办，可能向外部插件提供相关经历；不发QQ、不调用模型反思，也不自动补灌开启写回前的全部旧记录。"},"memory.retry":{"title":"按原编号重试","text":"用于接收结果不确定或被拒绝的记录，沿用原事件编号供对方去重。只允许当前接收方和仍有效的最新修订；请先查看回执原因，不能用重试恢复已撤销的旧版本。"},"memory.receipts":{"title":"写回状态","text":"queued为等待发送，sending为发送中，accepted为对方已接受，uncertain为结果未确认，rejected为被拒绝，cancelled为已取消。已接受不代表对方完成全部整理；结果不确定时不会自动反复发送。"},"memory.guide":{"title":"接入教程与Agent提示词","text":"教程说明适配接口、角色隔离与写回要求。复制提示词只复制文字，不会安装插件、修改对方记忆库或替你运行Agent；先保存当前接入选择再复制。"},"memory.search":{"title":"记忆查询","text":"只查询本角色当前可用的来源，不会创建新记忆或调用模型。可用关键词或记录中出现的日期文本检索；查看依据会沿原始编号查询来源，暂不可核验或已撤销的内容不会继续作为有效依据。"},"qq.provider":{"title":"现有QQ插件","text":"标记你准备适配的桥接插件，以生成相应教程。选择QQ-bridge或dsh-world不会自动安装兼容包；其他插件需要按教程完成身份、会话、提示词、工具与回复接入。"},"qq.owner":{"title":"主人QQ","text":"填写需要与本角色互动的本人QQ，供适配资料使用。这里填好不会自动登录QQ或证明桥接身份；实际适配仍须核验发送者与接收者。"},"qq.bot":{"title":"机器人QQ","text":"填写现有QQ插件正在使用的机器人账号，帮助Agent定位；不了解时可留空。Body不提供账号登录、扫码或消息传输服务。"},"qq.enabled":{"title":"允许外置QQ适配","text":"授予已完成适配的通道使用本角色Body能力的意愿。默认关闭；启用后仍需通道能力与身份校验通过，不能靠此开关直接兼容任意插件。"},"qq.guide":{"title":"QQ教程与Agent提示词","text":"先保存QQ方式和账号资料再复制提示词。复制只提供适配任务文本；由你的Agent按教程检查对方插件、隔离测试并验收实际回执，不会自动发送QQ。"},"world.enabled":{"title":"启用dsh-world兼容","text":"需要先安装并启用可选兼容包，再指定已存在的世界。启用会停用Body内置小窝自主生活，复用世界的生活负责人；以后关闭兼容也不会擅自重新开启Body后台活动。"},"world.id":{"title":"世界标识","text":"填写dsh-world实际使用的世界ID，例如default；可参考宿主返回的列表。这里填的是标识，不是角色昵称，改它不会创建新世界。"},"world.diaries":{"title":"引用世界日记","text":"把最近7篇世界日记作为可追溯的主观来源；成长仍引用的较早日记会继续核验。日记不是主人反馈，关闭或来源撤销后不能继续作为有效成长依据。"},"world.growth":{"title":"补充Body成长理解","text":"允许把有依据的Body成长认识附加到已授权的世界私聊，需同时开启性格成长。默认关闭，不替换世界基础人设或“我”文件。"},"world.owner":{"title":"世界原生QQ的主人账号","text":"仅用于从该世界的QQ通道接入指定主人的私聊，留空则不接入。群聊与其他联系人仍排除；世界自己的QQ账号和收发配置不在此修改。"},"world.qq":{"title":"允许世界QQ中的Body联动","text":"需已启用对应世界兼容、填写主人QQ并具备世界通道。它控制Body接入，不会替世界连接QQ，也不会接管世界的消息发送。"},"data.export":{"title":"导出完整迁移包","text":"下载本角色可迁移的数据文件，包含已保存设置、人设、立绘、经历和预算。未保存的表单草稿不在其中，请先到对应页面保存；模型服务密钥与其他插件数据库不随此包提供。"},"data.backup":{"title":"创建本机备份","text":"把当前已保存资料保存在本角色的本机备份目录，便于回退；不会自动下载到其他设备，也不会备份私人汐或任意外部插件的全部环境。"},"data.list":{"title":"查看备份","text":"列出此角色已有的本机备份，点击列表本身不会恢复；选择“恢复”并确认后才会覆盖当前角色资料。"},"data.import":{"title":"导入迁移包或旧版存档","text":"读取JSON文件，先检查角色标识、完整性和容量，再请求恢复确认。只能恢复相同角色标识；完整包最多256MB，立绘合计最多128MB，旧版包缺少的设置与素材按兼容规则保留。"},"data.restore":{"title":"恢复资料","text":"恢复会先备份当前资料，再替换对应记录；设备停机、角色休眠，自主活动及外部联动暂停，不重发历史消息或补演旧活动。模型预算会合并已消耗次数，不能靠恢复存档重置当日额度。"},"diagnostics.read":{"title":"诊断状态","text":"这里展示宿主是否能识别依赖服务及其原因，不会调用模型或发送QQ。“已就绪”不保证模型额度、通道在线或消息送达；实际调用与发送以对应运行回执为准。"},"daily.templates":{"title":"填入示例与恢复默认","text":"只替换当前编辑框的草稿，不会立即修改已保存人设或相处方式；确认内容后再点保存。重新读取则会用已保存内容替换当前草稿。"},"daily.preview":{"title":"已保存的注入预览","text":"分别展示日常模式、基础人设与成长补充当前会提供的内容。关闭某项会显示未注入；预览不会调用模型，未保存的编辑内容不会被提前使用。"},"room.diaryEnabled":{"title":"每日定时日记","text":"随后台自主生活运行，默认保留开启。在现有每日总预算中预留一次请求，白天的生活手记不会抵掉晚间日记。日记只回顾已有资料，不执行身体活动，日记本身不作为主人反馈；附带成长仍须满足原有证据与反思门槛；身体休眠不会阻止只读回顾。若安静时段、网络故障或预算已用完，会明确保存系统资料留存，不能冒充角色自写日记。"},"room.catchUpOffline":{"title":"多日关机后离线补齐","text":"默认关闭。显式开启且允许后台自主生活时，若电脑关机或服务停机超过 48 小时，重新启动后会在当日剩余模型预算内（每次最多补齐 3 步，不抢占定时日记预留额度）执行只读独处回顾，不补演旧活动也不编造主人消息。"},"bindings.sessions":{"title":"按指定会话绑定","text":"勾选任意你现有的聊天会话，无需开启小窝，该会话也会立刻获得 Body 工具权限和实时体感注入；未勾选的工作会话不受任何影响，随时可取消绑定。"},"bindings.presets":{"title":"按自定义预设绑定（进阶）","text":"如果你自己创建了专用角色预设（不含全局 standard），可填写预设 ID，用该预设创建的会话都会自动拥有 Body 权限。"}};
     function bodyOptionHelp(key){var item=BODY_OPTION_HELP[key];return item?el('small',{className:'body-option-help','data-body-help':key},item.text):null}
     function bodyOptionGuides(keys,title){return el('details',{className:'body-option-guide'},el('summary',null,title||'这些操作分别做什么'),keys.map(function(key){var item=BODY_OPTION_HELP[key];return el('p',{key:key},el('strong',null,item.title+'：'),bodyOptionHelp(key))}))}
     var BODY_SETTINGS_GROUPS=[
-      {id:'basics',label:'基础设置',pages:[{id:'profile',label:'角色与玩法'},{id:'daily-preset',label:'日常预设'},{id:'assets',label:'立绘'},{id:'room',label:'小窝配置'}]},
+      {id:'basics',label:'基础设置',pages:[{id:'profile',label:'角色与玩法'},{id:'bindings',label:'绑定会话'},{id:'daily-preset',label:'日常预设'},{id:'assets',label:'立绘'},{id:'room',label:'小窝配置'}]},
       {id:'memory',label:'记忆',pages:[{id:'brain',label:'接入与写回'},{id:'memories',label:'记忆查询'}]},
       {id:'integrations',label:'插件联动',pages:[{id:'experience',label:'联动状态'},{id:'qq',label:'QQ联动'},{id:'world',label:'dsh-world兼容'}]},
-      {id:'maintenance',label:'数据与诊断',pages:[{id:'data',label:'存档与迁移'},{id:'links',label:'诊断'}]}
+      {id:'saves',label:'存档与读档',pages:[{id:'data',label:'存档与读档'}]},
+      {id:'diagnostics',label:'诊断',pages:[{id:'links',label:'诊断'}]}
     ];
     function bodySettingsKey(event,items,current,onSelect){
       var index=items.findIndex(function(item){return item.id===current}),next;
@@ -50,8 +51,8 @@
       var m=model[0],d=draft[0];
       return el('section',{className:'body-daily-preset','aria-label':'日常预设'},el('h3',null,'日常预设'),el('p',null,'在这里设定大肥鱼是谁，以及你们如何相处。人设复用Body现有角色文件；相处方式仅用于本角色的小窝专属预设，不修改全局默认或外部世界的人设。'),!d&&error[0]?el('p',{className:'error',role:'alert'},error[0]):null,
         !d?el('p',{role:'status'},busy[0]?'正在读取…':'暂未读取到预设。'):el('form',{onSubmit:save},
-          el('fieldset',{disabled:busy[0]},el('legend',null,'初始人设（独立于性格成长）'),el('label',null,el('input',{type:'checkbox',checked:d.personaEnabled,onChange:function(e){change({personaEnabled:e.target.checked})}}),'启用初始人设注入'),el('p',null,'填写 TA 的静态底座：背景、性格、双方关系和表达习惯。此项与「性格成长」完全隔开，关闭性格成长时仍可独立生效，绝不会擅自偏移。'),el('label',null,'初始人设内容',el('textarea',{'aria-label':'人设内容',rows:10,maxLength:65536,value:d.personaText,placeholder:'例如：喜欢画画，平时说话简短直接；双方的关系由你自行设定。',onChange:function(e){change({personaText:e.target.value})}})),el('small',null,d.personaText.length+' / 65536字；实际注入受上下文预算限制，请以保存后的预览为准。'),el('button',{type:'button',onClick:function(){change({personaText:m.defaults.persona})}},'填入基础人设示例'),bodyOptionHelp('daily.templates')),
-          el('fieldset',{disabled:busy[0]},el('legend',null,'小窝相处方式'),el('label',null,el('input',{type:'checkbox',checked:d.enabled,onChange:function(e){change({enabled:e.target.checked})}}),'启用小窝日常模式'),el('p',null,'说明聊天节奏、称呼习惯、日常互动和处理工作请求的方式。关闭后不再注入这段日常模式，基础人设仍按上面的开关独立处理。'),el('label',null,'相处方式',el('textarea',{'aria-label':'相处方式',rows:6,maxLength:8000,value:d.interaction,onChange:function(e){change({interaction:e.target.value})}})),el('small',null,d.interaction.length+' / 8000字'),el('button',{type:'button',onClick:function(){change({interaction:m.defaults.interaction})}},'恢复默认相处方式')),
+          el('fieldset',{disabled:busy[0]},el('legend',null,'初始人设（独立于性格成长）'),el('label',null,el('input',{type:'checkbox',checked:d.personaEnabled,onChange:function(e){change({personaEnabled:e.target.checked})}}),'启用初始人设注入'),el('p',null,'填写 TA 的静态底座：背景、性格、双方关系和表达习惯。此项与「性格成长」完全隔开，关闭性格成长时仍可独立生效，绝不会擅自偏移。'),el('label',null,'初始人设内容',el('textarea',{'aria-label':'人设内容',rows:10,maxLength:65536,value:d.personaText,placeholder:'例如：喜欢画画，平时说话简短直接；双方的关系由你自行设定。',onChange:function(e){change({personaText:e.target.value})}})),el('small',null,d.personaText.length+' / 65536字；实际注入受上下文预算限制，请以保存后的预览为准。'),el('button',{type:'button',onClick:function(){change({personaText:m.defaults.persona});notice[1]('已填入默认人设示例草稿，点击下方「保存日常预设」后生效。')}},'填入基础人设示例'),bodyOptionHelp('daily.templates')),
+          el('fieldset',{disabled:busy[0]},el('legend',null,'小窝相处方式'),el('label',null,el('input',{type:'checkbox',checked:d.enabled,onChange:function(e){change({enabled:e.target.checked})}}),'启用小窝日常模式'),el('p',null,'说明聊天节奏、称呼习惯、日常互动和处理工作请求的方式。关闭后不再注入这段日常模式，基础人设仍按上面的开关独立处理。'),el('label',null,'相处方式',el('textarea',{'aria-label':'相处方式',rows:6,maxLength:8000,value:d.interaction,onChange:function(e){change({interaction:e.target.value})}})),el('small',null,d.interaction.length+' / 8000字'),el('button',{type:'button',onClick:function(){change({interaction:m.defaults.interaction});notice[1]('已恢复默认相处方式草稿，点击下方「保存日常预设」后生效。')}},'恢复默认相处方式')),
           el('div',{className:'actions'},el('button',{type:'submit',className:'primary',disabled:busy[0]},busy[0]?'保存中…':'保存日常预设')),
           error[0]?el('p',{className:'error',role:'alert'},error[0],/CONFLICT/.test(error[0])?'。未保存的草稿仍在；请先复制需要保留的内容，再重新读取已保存预设并合并修改。':''):null,
           notice[0]?el('p',{className:'success',role:'status'},notice[0]):null,
@@ -73,7 +74,7 @@
       var profile=props.profile||{},tab=React.useState('profile'),draft=useBodySettingsDraft(profile,function(p){return {displayName:p.displayName,ownerName:p.ownerName,preset:p.preset,features:Object.assign({},p.features),local:Object.assign({},p.local),roomEnabled:Boolean(p.room&&p.room.enabled)}}),busy=React.useState(false),error=React.useState(''),notice=React.useState(''),backups=React.useState([]),phase=React.useState('calm'),theme=React.useState('default'),fresh=React.useState(null),guide=React.useState(null);
       var activeGroup=BODY_SETTINGS_GROUPS.find(function(group){return group.pages.some(function(page){return page.id===tab[0]})})||BODY_SETTINGS_GROUPS[0];
       var activePage=activeGroup.pages.find(function(page){return page.id===tab[0]})||activeGroup.pages[0],navId='body-settings-'+profile.character;
-      var headingPages=['profile','assets','data','links'];
+      var headingPages=['profile','assets','links'];
       function groupSelect(group){tab[1](group.pages[0].id);guide[1](null)}
       function pageSelect(page){tab[1](page.id);guide[1](null)}
       function featureToggle(key){return el('label',{key:key,className:'body-feature-toggle'},el('input',{type:'checkbox',checked:Boolean(draft[0].features[key]),onChange:function(e){change({features:Object.assign({},draft[0].features,(function(){var o={};o[key]=e.target.checked;return o})())})}}),el('span',null,el('strong',null,profile.featureLabels[key]),BODY_FEATURE_INFO[key]?el('span',{className:'body-feature-explanation'},el('small',null,BODY_FEATURE_INFO[key].what),el('small',null,'关闭后：'+BODY_FEATURE_INFO[key].off),el('small',null,'使用条件：'+BODY_FEATURE_INFO[key].needs)):null,['memory','room','autoReview','outreach'].includes(key)?el('small',{className:'body-feature-status'},profile.effectiveFeatures&&profile.effectiveFeatures[key]?'当前可执行':draft[0].features[key]?'已请求启用；条件不足或当前不可执行':'你已关闭'):null))}
@@ -83,15 +84,16 @@
       async function request(route,data){var r=await fetch('/body/public/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data||{})}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'保存失败');if(j.state)props.applyState(j.state);if(route==='restore'&&j.state&&j.state.publicProfile){var p=j.state.publicProfile;applyBodyUi(p.ui);draft.accept(p)}return j}
       async function run(fn){if(busy[0])return;busy[1](true);error[1]('');notice[1]('');try{await fn()}catch(e){error[1](String(e.message||e));if(props.refresh)props.refresh()}finally{busy[1](false)}}
       async function save(event){event&&event.preventDefault();await run(async function(){var payload={displayName:draft[0].displayName,ownerName:draft[0].ownerName,preset:draft[0].preset,features:Object.assign({},draft[0].features,{qq:profile.features.qq,memory:profile.features.memory}),local:Object.assign({},draft[0].local,{experiences:profile.local.experiences}),configured:true,expectedRevision:draft.revision};if(!(profile.world&&profile.world.enabled)&&!draft[0].features.room)payload.room={enabled:Boolean(draft[0].roomEnabled)};var j=await request('settings',payload);fresh[1](null);notice[1]('已保存，设置立即生效。');draft.accept(j.profile);props.refresh()})}
+      async function resetAllSettings(){if(!window.confirm('确认重置所有设置与调参为默认值？\n重置前会自动创建完整本机备份；已有身体数据、日记、回忆和立绘素材均会保留。'))return;await run(async function(){var j=await request('settings-reset',{expectedRevision:draft.revision});fresh[1](null);if(j.profile){applyBodyUi(j.profile.ui);draft.accept(j.profile)}notice[1]('已重置所有设置与调参为默认值（重置前已自动备份）。');props.refresh()})}
       function field(label,value,onChange){return el('label',null,label,bodyOptionHelp(({'角色名称':'identity.name','对你的称呼':'identity.owner'})[label]),el('input',{value:value||'',maxLength:40,onChange:function(e){onChange(e.target.value)}}))}
       function exportSave(){run(async function(){await request('settings',{ui:readLocalBodyUi(profile.ui)});var r=await fetch('/body/public/export'),j=await r.json();if(!r.ok||j.format!=='dsh-body-save')throw Error('导出失败');var url=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='body-migration-'+profile.character+'-'+Date.now()+'.json';a.click();URL.revokeObjectURL(url);notice[1]('完整迁移包已导出，含设置、立绘、人设与经历。')})}
       function importSave(file){if(!file)return;run(async function(){if(file.size>256*1024*1024)throw Error('迁移包最大256MB');var save=JSON.parse(await file.text()),checked=await request('migration-check',{save:save}),m=checked.migration;var message='将恢复 '+m.displayName+'（'+m.character+'）\n'+(m.settingsIncluded?'包含完整设置、'+m.portraitSlots+' 个立绘槽位和人设文件。':'旧版存档不含设置与立绘，将保留现有资料。')+'\n轻量经历 '+m.experienceRecords+' 条。\n当前资料会先自动备份。恢复后设备停止、进入休眠，自动活动和外部联动暂停。继续吗？';if(!window.confirm(message))return;await request('restore',{save:save});notice[1]('已恢复。设备停机并休眠，自动活动和外部联动已暂停；请核对目标宿主的模型配置。');props.refresh()})}
       function upload(file){if(!file)return;run(async function(){if(file.size>8*1024*1024)throw Error('图片最大8MB');var base64=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result).split(',')[1])};reader.onerror=reject;reader.readAsDataURL(file)});await request('portrait',{key:theme[0]+'/'+phase[0],base64:base64});notice[1]('立绘已保存到本机素材目录。');props.refresh()})}
       return el(React.Fragment,null,el('style',null,PUBLIC_SETTINGS_CSS),el('div',{className:'body-settings-embedded'},el('section',{className:'body-settings body-settings-organized','aria-label':'Body设置',style:{minWidth:0,width:'100%',maxWidth:1040,fontSize:14,lineHeight:1.65}},
         el('header',{className:'body-settings-heading'},el('h2',{style:{fontSize:24,lineHeight:1.3,margin:'0 0 20px',fontWeight:700}},'Body设置'),el('p',{className:'body-settings-scope-note',style:{fontSize:12,lineHeight:1.6,margin:'-8px 0 18px',color:'var(--dsw-alias-label-secondary,#b4c7cb)'}},'本插件不提供 QQ 桥接与完整记忆循环，仅内置轻量记忆；完整体验需自行安装并接入相应插件。'),el('p',{className:'body-settings-model-notice',style:{fontSize:12,lineHeight:1.6,margin:'-8px 0 18px',color:'var(--dsw-alias-state-error-primary,#ff8a80)',fontWeight:600}},'模型侧成人互动请按所用模型自行准备破甲插件或破甲提示词。本插件不提供；缺少适配配置时，模型可能拒绝相关互动。')),
-        el('div',{className:'body-settings-groups',role:'tablist','aria-label':'Body设置分类',style:{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:4,width:'100%',minWidth:0}},BODY_SETTINGS_GROUPS.map(function(group){var selected=activeGroup.id===group.id;return el('button',{key:group.id,id:navId+'-group-'+group.id,className:'body-settings-group',type:'button',role:'tab','aria-selected':selected,'aria-controls':navId+'-pages',tabIndex:selected?0:-1,style:{display:'flex',alignItems:'center',justifyContent:'center',width:'auto',minWidth:0,padding:'10px 4px',fontSize:14,lineHeight:1.5,whiteSpace:'normal',border:0,borderRadius:7,background:selected?'var(--dsw-alias-interactive-bg-hover,#29444d)':'transparent',color:'inherit',fontWeight:selected?650:400},onClick:function(){groupSelect(group)},onKeyDown:function(event){bodySettingsKey(event,BODY_SETTINGS_GROUPS,activeGroup.id,groupSelect)}},group.label)})),
+        el('div',{className:'body-settings-groups',role:'tablist','aria-label':'Body设置分类',style:{display:'grid',gridTemplateColumns:'repeat('+BODY_SETTINGS_GROUPS.length+',minmax(0,1fr))',gap:4,width:'100%',minWidth:0}},BODY_SETTINGS_GROUPS.map(function(group){var selected=activeGroup.id===group.id;return el('button',{key:group.id,id:navId+'-group-'+group.id,className:'body-settings-group',type:'button',role:'tab','aria-selected':selected,'aria-controls':navId+'-pages',tabIndex:selected?0:-1,style:{display:'flex',alignItems:'center',justifyContent:'center',width:'auto',minWidth:0,padding:'10px 4px',fontSize:14,lineHeight:1.5,whiteSpace:'normal',border:0,borderRadius:7,background:selected?'var(--dsw-alias-interactive-bg-hover,#29444d)':'transparent',color:'inherit',fontWeight:selected?650:400},onClick:function(){groupSelect(group)},onKeyDown:function(event){bodySettingsKey(event,BODY_SETTINGS_GROUPS,activeGroup.id,groupSelect)}},group.label)})),
         el('div',{className:'body-settings-subsection',id:navId+'-pages',role:'tabpanel','aria-labelledby':navId+'-group-'+activeGroup.id},
-        el('div',{className:'body-settings-pages',role:'tablist','aria-label':activeGroup.label+'页面',style:{display:'flex',flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6,padding:'12px 0',marginBottom:20,borderBottom:'1px solid var(--dsw-alias-border-l2,#45616a)'}},activeGroup.pages.map(function(page){var selected=tab[0]===page.id;return el('button',{key:page.id,id:navId+'-tab-'+page.id,className:'body-settings-page',type:'button',role:'tab','aria-selected':selected,'aria-controls':navId+'-content',tabIndex:selected?0:-1,style:{width:'auto',flex:'0 1 auto',padding:'6px 12px',fontSize:13,lineHeight:1.5,borderRadius:6,border:'1px solid '+(selected?'#6caeaa':'transparent'),background:selected?'#6caeaa18':'transparent',color:'inherit',fontWeight:selected?650:400},onClick:function(){pageSelect(page)},onKeyDown:function(event){bodySettingsKey(event,activeGroup.pages,tab[0],pageSelect)}},page.label)})),
+        activeGroup.pages.length>1?el('div',{className:'body-settings-pages',role:'tablist','aria-label':activeGroup.label+'页面',style:{display:'flex',flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6,padding:'12px 0',marginBottom:20,borderBottom:'1px solid var(--dsw-alias-border-l2,#45616a)'}},activeGroup.pages.map(function(page){var selected=tab[0]===page.id;return el('button',{key:page.id,id:navId+'-tab-'+page.id,className:'body-settings-page',type:'button',role:'tab','aria-selected':selected,'aria-controls':navId+'-content',tabIndex:selected?0:-1,style:{width:'auto',flex:'0 1 auto',padding:'6px 12px',fontSize:13,lineHeight:1.5,borderRadius:6,border:'1px solid '+(selected?'#6caeaa':'transparent'),background:selected?'#6caeaa18':'transparent',color:'inherit',fontWeight:selected?650:400},onClick:function(){pageSelect(page)},onKeyDown:function(event){bodySettingsKey(event,activeGroup.pages,tab[0],pageSelect)}},page.label)})):el('div',{style:{height:14}}),
         el('div',{className:'body-settings-content',id:navId+'-content',role:'tabpanel','aria-labelledby':navId+'-tab-'+activePage.id,tabIndex:0},
         headingPages.includes(tab[0])?el('h3',{className:'body-page-title'},activePage.label):null,
         tab[0]==='experience'?el(ExperienceOverview,{experience:fresh[0]||profile.experience,busy:busy[0],onCheck:checkExperience,onGuide:function(action){guide[1](action);if(action.target)tab[1](action.target==='local'?'profile':action.target)}}):null,
@@ -100,14 +102,15 @@
         tab[0]==='profile'?el('form',{onSubmit:save,className:'body-profile-form'},draft.notice(busy[0]),el('fieldset',{className:'body-identity-fields'},el('legend',null,'角色身份'),field('角色名称',draft[0].displayName,function(v){change({displayName:v})}),field('对你的称呼',draft[0].ownerName,function(v){change({ownerName:v})}),el('label',null,'功能方案 ',bodyOptionHelp('identity.preset'),el('select',{'aria-label':'功能方案',value:draft[0].preset,onChange:function(e){var p=e.target.value;change({preset:p,features:Object.assign({},profile.presets[p])})}},el('option',{value:'full'},'身体互动玩法'),el('option',{value:'daily'},'日常玩法'))),),el('fieldset',null,el('legend',null,'玩法开关'),el('p',null,'按需选择玩法。未勾选的功能会自动在 Body 面板右侧标签栏隐藏入口，已有数据均会保留。'),el('div',{className:'feature-grid'},
           ['body','shop','toys','lactation','growth','persona','stickers','diagnostics'].filter(function(key){return profile.featureLabels[key]}).map(featureToggle),
           el('label',{key:'room-home-toggle',className:'body-feature-toggle'},el('input',{type:'checkbox',disabled:Boolean(profile.world&&profile.world.enabled)||Boolean(draft[0].features.room),checked:Boolean(draft[0].roomEnabled),onChange:function(e){change({roomEnabled:e.target.checked})}}),el('span',null,el('strong',null,'小窝与自主生活'),el('span',{className:'body-feature-explanation'},el('small',null,'启用专属小窝工作区、桌角纸条、心声日记与按需自主生活。'),el('small',null,'关闭后：隐藏右侧小窝标签并停止后台唤醒，已有会话与日记保留。'),el('small',null,'使用条件：开启外部房间或 dsh-world 兼容时由外部接管。')))),
-          el('label',{key:'local-life-toggle',className:'body-feature-toggle'},el('input',{type:'checkbox',checked:Boolean(draft[0].local&&draft[0].local.life),onChange:function(e){change({local:Object.assign({},draft[0].local,{life:e.target.checked})})}}),el('span',null,el('strong',null,'本机日常与记忆手账'),el('span',{className:'body-feature-explanation'},el('small',null,'不消耗模型额度，在右侧「日常生活」中照看作息、兴趣与记忆手账。'),el('small',null,'关闭后：停用本机日常活动，与轻量经历同关时隐藏右侧「日常生活」标签。'),el('small',null,'使用条件：本机可用，不调用模型。')))))),el('details',{className:'body-settings-advanced'},el('summary',null,'记录与简化生活设置'),el('fieldset',null,el('legend',null,'本机简化功能'),['life'].map(function(key){return el('label',{key:key},el('input',{type:'checkbox',checked:Boolean(draft[0].local&&draft[0].local[key]),onChange:function(e){var local=Object.assign({},draft[0].local);local[key]=e.target.checked;change({local:local})}}),key==='experiences'?'保留标准私人会话的轻量经历':'启用简化生活',bodyOptionHelp('local.life'))}),el('div',null,'生活兴趣',bodyOptionHelp('local.interests'),Object.keys({draw:'画画',game:'游戏',eat:'吃东西',rest:'休息',watch_video:'视频'}).map(function(key){var names={draw:'画画',game:'游戏',eat:'吃东西',rest:'休息',watch_video:'视频'};return el('label',{key:key},el('input',{type:'checkbox',checked:(draft[0].local.interests||[]).includes(key),onChange:function(e){var values=(draft[0].local.interests||[]).filter(function(x){return x!==key});if(e.target.checked)values.push(key);change({local:Object.assign({},draft[0].local,{interests:values})})}}),names[key])})),el('label',null,'经历容量（1–5000条）',bodyOptionHelp('local.maxRecords'),el('input',{type:'number',min:1,max:5000,value:draft[0].local&&draft[0].local.maxRecords||2000,onChange:function(e){change({local:Object.assign({},draft[0].local,{maxRecords:Number(e.target.value)})})}})),el('label',null,'每日生活活动上限（1–48次）',bodyOptionHelp('local.dailyLimit'),el('input',{type:'number',min:1,max:48,value:draft[0].local&&draft[0].local.dailyLimit||12,onChange:function(e){change({local:Object.assign({},draft[0].local,{dailyLimit:Number(e.target.value)})})}}))),),el('details',{className:'body-settings-advanced'},el('summary',null,'高级联动开关'),el('p',null,'按需接入外部记忆或生活插件。QQ接入方式在插件联动中单独设置。'),['room','autoReview','outreach'].filter(function(key){return profile.featureLabels[key]}).map(featureToggle)),bodyOptionHelp('settings.save'),el('small',null,'人设接管默认关闭。启用后只注入本插件配置的人设；缺少联动时，对应后台工作保持停止。'),el('div',{className:'actions body-settings-save'},el('button',{type:'submit',className:'primary',disabled:busy[0]},busy[0]?'保存中…':'保存设置'))):null,
+          el('label',{key:'local-life-toggle',className:'body-feature-toggle'},el('input',{type:'checkbox',checked:Boolean(draft[0].local&&draft[0].local.life),onChange:function(e){change({local:Object.assign({},draft[0].local,{life:e.target.checked})})}}),el('span',null,el('strong',null,'本机日常与记忆手账'),el('span',{className:'body-feature-explanation'},el('small',null,'不消耗模型额度，在右侧「日常生活」中照看作息、兴趣与记忆手账。'),el('small',null,'关闭后：停用本机日常活动，与轻量经历同关时隐藏右侧「日常生活」标签。'),el('small',null,'使用条件：本机可用，不调用模型。')))))),el('details',{className:'body-settings-advanced'},el('summary',null,'记录与简化生活设置'),el('fieldset',null,el('legend',null,'本机简化功能'),['life','solitudeEvolution'].map(function(key){return el('label',{key:key},el('input',{type:'checkbox',checked:key==='solitudeEvolution'?(draft[0].local&&draft[0].local.solitudeEvolution!==false):Boolean(draft[0].local&&draft[0].local[key]),onChange:function(e){var local=Object.assign({},draft[0].local);local[key]=e.target.checked;change({local:local})}}),key==='solitudeEvolution'?'允许持续失联发酵推动独处性格演进':'启用简化生活',bodyOptionHelp('local.'+key))}),el('div',null,'生活兴趣',bodyOptionHelp('local.interests'),Object.keys({draw:'画画',game:'游戏',eat:'吃东西',rest:'休息',watch_video:'视频'}).map(function(key){var names={draw:'画画',game:'游戏',eat:'吃东西',rest:'休息',watch_video:'视频'};return el('label',{key:key},el('input',{type:'checkbox',checked:(draft[0].local.interests||[]).includes(key),onChange:function(e){var values=(draft[0].local.interests||[]).filter(function(x){return x!==key});if(e.target.checked)values.push(key);change({local:Object.assign({},draft[0].local,{interests:values})})}}),names[key])})),el('label',null,'经历容量（1–5000条）',bodyOptionHelp('local.maxRecords'),el('input',{type:'number',min:1,max:5000,value:draft[0].local&&draft[0].local.maxRecords||2000,onChange:function(e){change({local:Object.assign({},draft[0].local,{maxRecords:Number(e.target.value)})})}})),el('label',null,'每日生活活动上限（1–48次）',bodyOptionHelp('local.dailyLimit'),el('input',{type:'number',min:1,max:48,value:draft[0].local&&draft[0].local.dailyLimit||12,onChange:function(e){change({local:Object.assign({},draft[0].local,{dailyLimit:Number(e.target.value)})})}}))),),el('details',{className:'body-settings-advanced'},el('summary',null,'高级联动开关'),el('p',null,'按需接入外部记忆或生活插件。QQ接入方式在插件联动中单独设置。'),['room','autoReview','outreach'].filter(function(key){return profile.featureLabels[key]}).map(featureToggle)),bodyOptionHelp('settings.save'),el('small',null,'人设接管默认关闭。启用后只注入本插件配置的人设；缺少联动时，对应后台工作保持停止。'),el('div',{className:'actions body-settings-save'},el('button',{type:'submit',className:'primary',disabled:busy[0]},busy[0]?'保存中…':'保存设置'),el('button',{type:'button',disabled:busy[0],onClick:resetAllSettings},'重置所有设置'))):null,
+        tab[0]==='bindings'?el(SessionBindingsPanel,{profile:profile,refresh:props.refresh,applyState:props.applyState}):null,
         tab[0]==='daily-preset'?el(DailyPresetPanel,{profile:profile,applyState:props.applyState,onSaved:function(p){draft[1](function(old){return Object.assign({},old,{features:Object.assign({},old.features,{persona:p.features.persona})})});props.refresh()}}):null,
         tab[0]==='brain'?el(MemoryConnectionPanel,{profile:profile,refresh:props.refresh,applyState:props.applyState}):null,
         tab[0]==='room'?el(BuiltinRoomPanel,{profile:profile,refresh:props.refresh,applyState:props.applyState,configOnly:true}):null,
         tab[0]==='memories'?el(PublicBrainPanel,{profile:profile}):null,
         tab[0]==='world'?el(WorldCompatibilityPanel,{profile:profile,refresh:props.refresh,applyState:props.applyState}):null,
         tab[0]==='assets'?el('div',null,el('p',null,'公开包使用基础头像，并附带雌小鬼主题五阶段立绘。你添加的同主题素材优先，未设置时沿用自定义默认立绘；单张最大8MB。'),el('label',null,'主题 ',bodyOptionHelp('assets.theme'),el('select',{'aria-label':'立绘主题',value:theme[0],onChange:function(e){theme[1](e.target.value)}},[{id:'default',label:'默认'},{id:'yandere',label:'病娇'},{id:'siren',label:'魅惑'},{id:'tsundere',label:'傲娇'},{id:'scheming',label:'腹黑'},{id:'soft_sister',label:'娇软'},{id:'melancholy',label:'忧郁'},{id:'maternal_mother',label:'温柔照顾'},{id:'mesugaki',label:'雌小鬼大肥鱼'}].map(function(k){return el('option',{key:k.id,value:k.id},k.label)}))),el('label',null,'阶段 ',bodyOptionHelp('assets.phase'),el('select',{'aria-label':'立绘阶段',value:phase[0],onChange:function(e){phase[1](e.target.value)}},[{id:'calm',label:'平静'},{id:'stirring',label:'微澜'},{id:'yearning',label:'渴求'},{id:'heat',label:'发情'},{id:'overflow',label:'失控'}].map(function(p){return el('option',{key:p.id,value:p.id},p.label)}))),el('label',null,'选择立绘文件',bodyOptionHelp('assets.upload'),el('input',{className:'file',type:'file',accept:'image/png,image/jpeg,image/webp',disabled:busy[0],onChange:function(e){upload(e.target.files[0])}})),el('p',null,'已添加 '+(profile.images||[]).length+' 个阶段素材。')):null,
-        tab[0]==='data'?el('div',null,el('p',null,'完整迁移包包含设置、立绘、基础人设、成长与经历、日常和模型预算。最多256MB，立绘原图合计最多128MB。恢复需使用相同角色标识；旧版存档仍可导入。'),bodyOptionGuides(['data.export','data.backup','data.list','data.restore'],'导出、备份与恢复说明'),el('div',{className:'actions'},el('button',{onClick:exportSave,disabled:busy[0]},'导出完整迁移包'),el('button',{disabled:busy[0],onClick:function(){run(async function(){await request('settings',{ui:readLocalBodyUi(profile.ui)});await request('backup');notice[1]('完整本机备份已创建，包含设置和立绘。');var j=await fetch('/body/public/backups').then(function(r){return r.json()});backups[1](j.backups)})}},'创建本机备份'),el('button',{onClick:function(){run(async function(){var j=await fetch('/body/public/backups').then(function(r){return r.json()});backups[1](j.backups)})}},'查看备份')),el('label',null,'导入迁移包或旧版存档',bodyOptionHelp('data.import'),el('input',{className:'file',type:'file',accept:'.json,application/json',disabled:busy[0],onChange:function(e){importSave(e.target.files[0])}})),backups[0].map(function(b){return el('div',{key:b.id,className:'dependency'},el('span',null,b.id),el('button',{disabled:busy[0],onClick:function(){if(window.confirm('恢复这份备份？当前状态会先另行备份。'))run(async function(){await request('restore',{id:b.id});notice[1]('备份已恢复。');props.refresh()})}},'恢复'))})):null,
+        tab[0]==='data'?el(SaveLoadPanel,{profile:profile,refresh:props.refresh,applyState:props.applyState,resetAllSettings:resetAllSettings,exportSave:exportSave,importSave:importSave,onRestoredProfile:function(p){if(p){applyBodyUi(p.ui);draft.accept(p)}}}):null,
         tab[0]==='links'?el('div',null,bodyOptionHelp('diagnostics.read'),el('p',null,'基础玩法不依赖 QQ、小窝或记忆插件。需要联动时，在 DSH 插件配置中指定适配目录和私人会话预设。'),Object.keys(profile.dependencies||{}).filter(function(k){return k!=='asOf'}).map(function(key){var d=profile.dependencies[key];return el('div',{key:key,className:'dependency'},el('strong',null,({qq:'QQ',room:'小窝',memory:'记忆',model:'模型'})[key]+' · '+(d.available?'已就绪':'未连接')),el('span',null,d.reason))})):null,
         error[0]?el('p',{className:'error',role:'alert'},error[0]):null,notice[0]?el('p',{className:'success',role:'status'},notice[0]):null
       )))));
@@ -248,7 +251,7 @@
           })));
     }
 
-    PUBLIC_SETTINGS_CSS += '.body-settings-embedded .body-settings{color:var(--dsw-alias-label-primary,#e8eeeb)}.body-settings-embedded p,.body-settings-embedded small,.body-settings-embedded details,.body-settings-embedded time,.body-settings-embedded .body-impact{color:var(--dsw-alias-label-secondary,#b4c7cb)}.body-settings-embedded button,.body-settings-embedded select,.body-settings-embedded input:not([type=checkbox]){color:var(--dsw-alias-label-primary,#edf3ee);background:var(--dsw-alias-interactive-bg-hover,#203b47);border-color:var(--dsw-alias-border-l2,#53767d)}.body-settings-embedded button[aria-pressed=true],.body-settings-embedded .primary{background:#81bcb0;color:#102a30;border-color:#81bcb0}.body-settings-embedded .body-lead{color:var(--dsw-alias-label-primary,#edf3ee)}.body-settings-embedded .body-hint,.body-settings-embedded .body-setup-guide{background:var(--dsw-alias-interactive-bg-hover,#203b47)}.body-settings-embedded .error{color:var(--dsw-alias-state-error-primary,#da7368)}.body-settings-embedded .success{color:#54a787}.body-settings-embedded .body-warning{color:var(--dsw-alias-label-primary,#f0cda2)!important}.body-settings-embedded .body-count{color:#598f83}.body-settings-embedded .body-local input,.body-settings-embedded .body-local textarea{color:var(--dsw-alias-label-primary,#edf3ee)}';
+    PUBLIC_SETTINGS_CSS += '.body-settings-embedded .body-settings{color:var(--dsw-alias-label-primary,#e8eeeb)}.body-settings-embedded p,.body-settings-embedded small,.body-settings-embedded details,.body-settings-embedded time,.body-settings-embedded .body-impact{color:var(--dsw-alias-label-secondary,#b4c7cb)}.body-settings-embedded button,.body-settings-embedded select,.body-settings-embedded input:not([type=checkbox]){color:var(--dsw-alias-label-primary,#edf3ee);background:var(--dsw-alias-interactive-bg-hover,#203b47);border-color:var(--dsw-alias-border-l2,#53767d)}.body-settings-embedded .body-public-room,.body-settings-embedded .body-local{color:var(--dsw-alias-label-primary,#e8eeeb)}.body-settings-embedded .bpr-card{background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-card-fill,var(--dsw-alias-bg-layer-2,transparent)));color:var(--dsw-alias-label-primary,inherit);border:1px solid var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l2,#45616a));box-shadow:none}.body-settings-embedded .bpr-title{color:var(--dsw-alias-label-primary,inherit)}.body-settings-embedded .bpr-sub,.body-settings-embedded .bpr-meta{color:var(--dsw-alias-label-secondary,inherit)}.body-settings-embedded .body-public-room input:not([type=checkbox]),.body-settings-embedded .body-public-room select,.body-settings-embedded .body-public-room textarea{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base,transparent));border-color:var(--dsw-alias-border-l2,#53767d)}.body-settings-embedded .body-public-room button:not(.bpr-primary){color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,transparent);border-color:var(--dsw-alias-border-l2,#53767d)}.body-settings-embedded .bpr-room-toggles{display:flex;flex-direction:column;gap:10px;margin-top:12px}.body-settings-embedded .bpr-room-toggle{display:block;margin:0;padding:8px 10px;border:1px solid var(--dsw-alias-border-l2,#45616a);border-radius:8px;background:var(--dsw-alias-bg-layer-1,transparent)}.body-settings-embedded .bpr-room-toggle-head{display:flex;align-items:center;gap:8px;font-weight:650}.body-settings-embedded .bpr-room-toggle-head input{margin:0}.body-settings-embedded .bpr-room-toggle .body-option-help{margin:4px 0 0 24px}.body-settings-embedded button[aria-pressed=true],.body-settings-embedded .primary{background:#81bcb0;color:#102a30;border-color:#81bcb0}.body-settings-embedded .body-lead{color:var(--dsw-alias-label-primary,#edf3ee)}.body-settings-embedded .body-hint,.body-settings-embedded .body-setup-guide{background:var(--dsw-alias-interactive-bg-hover,#203b47)}.body-settings-embedded .error{color:var(--dsw-alias-state-error-primary,#da7368)}.body-settings-embedded .success{color:#54a787}.body-settings-embedded .body-warning{color:var(--dsw-alias-label-primary,#f0cda2)!important}.body-settings-embedded .body-count{color:#598f83}.body-settings-embedded .body-local input,.body-settings-embedded .body-local textarea{color:var(--dsw-alias-label-primary,#edf3ee)}';
 
     PUBLIC_SETTINGS_CSS += '.body-settings-embedded .body-status,.body-settings-embedded .body-status[data-state=ready]{color:var(--dsw-alias-label-primary,#3c5962);border-color:var(--dsw-alias-border-l2,#759196)}';
 
@@ -323,10 +326,19 @@
             [{key:'maxDailyCalls',label:'每日模型请求总上限（含日记）',min:1,max:12},{key:'minGapMinutes',label:'后台最短间隔（分钟）',min:30,max:1440},{key:'maxOutputTokens',label:'单次输出 token 上限',min:256,max:4096},{key:'quietStart',label:'安静时段开始（时）',min:0,max:23},{key:'quietEnd',label:'安静时段结束（时）',min:0,max:23},{key:'diaryHour',label:'定时日记时间（时）',min:0,max:23}].map(function(item){return el('label',{key:item.key},item.label,bodyOptionHelp('room.'+item.key),el('input',{type:'number',min:item.min,max:item.max,value:draft[0][item.key],onChange:function(e){change(item.key,Number(e.target.value))}}))})),
           el('datalist',{id:'body-room-providers'},providers[0].map(function(p){return el('option',{key:p.id,value:p.id},p.name)})),
           el('datalist',{id:'body-room-models'},models[0].map(function(m){return el('option',{key:m.id,value:m.id},m.name)})),
-          el('div',{className:'bpr-row',style:{marginTop:10}},
-            el('label',{style:{display:'inline-flex',alignItems:'center',gap:6,margin:0}},el('input',{type:'checkbox',checked:Boolean(draft[0].enabled),onChange:function(e){change('enabled',e.target.checked)}}),'启用小窝',bodyOptionHelp('room.enabled')),
-            el('label',{style:{display:'inline-flex',alignItems:'center',gap:6,margin:0}},el('input',{type:'checkbox',checked:Boolean(draft[0].autoEnabled),onChange:function(e){change('autoEnabled',e.target.checked)}}),'允许后台自主生活',bodyOptionHelp('room.auto')),
-            el('label',{style:{display:'inline-flex',alignItems:'center',gap:6,margin:0}},el('input',{type:'checkbox',checked:draft[0].diaryEnabled!==false,onChange:function(e){change('diaryEnabled',e.target.checked)}}),'每日定时写日记（预留1次额度）',bodyOptionHelp('room.diaryEnabled'))),
+          el('div',{className:'bpr-room-toggles'},
+            [
+              {key:'enabled',checked:Boolean(draft[0].enabled),label:'启用小窝',help:'room.enabled'},
+              {key:'autoEnabled',checked:Boolean(draft[0].autoEnabled),label:'允许后台自主生活',help:'room.auto'},
+              {key:'diaryEnabled',checked:draft[0].diaryEnabled!==false,label:'每日定时写日记（预留1次额度）',help:'room.diaryEnabled'},
+              {key:'catchUpOffline',checked:Boolean(draft[0].catchUpOffline),label:'多日关机后离线补齐（默认关闭）',help:'room.catchUpOffline'}
+            ].map(function(item){
+              return el('label',{key:item.key,className:'bpr-room-toggle'},
+                el('span',{className:'bpr-room-toggle-head'},
+                  el('input',{type:'checkbox',checked:item.checked,onChange:function(e){change(item.key,e.target.checked)}}),
+                  el('span',null,item.label)),
+                bodyOptionHelp(item.help));
+            })),
           el('div',{className:'bpr-actions'},
             el('button',{type:'button',disabled:busy[0],onClick:loadHostModels},'🔍 读取可用模型'),
             el('button',{type:'submit',className:'bpr-primary',disabled:busy[0]},'💾 保存小窝设置')));
@@ -429,6 +441,106 @@
 
     PUBLIC_SETTINGS_CSS += '.body-settings-organized .body-settings-content:focus-visible{outline:2px solid var(--body-s-accent);outline-offset:4px}.body-settings-organized .body-settings-group:not([aria-selected=true]):hover,.body-settings-organized .body-settings-page:not([aria-selected=true]):hover{box-shadow:inset 0 0 0 1px var(--body-s-border)}';
 
+    function SessionBindingsPanel(props){
+      var profile=props.profile||{},data=React.useState(null),busy=React.useState(false),error=React.useState(''),notice=React.useState(''),filter=React.useState(''),manualId=React.useState(''),manualPreset=React.useState('');
+      var selected=React.useState(function(){return Array.isArray(profile.bindings&&profile.bindings.sessions)?profile.bindings.sessions.slice():[]});
+      var presets=React.useState(function(){return Array.isArray(profile.bindings&&profile.bindings.presets)?profile.bindings.presets.slice():[]});
+      var baseRev=React.useRef(Number(profile.revision)||0);
+      async function load(){
+        if(busy[0])return;busy[1](true);error[1]('');
+        try{
+          var r=await fetch('/body/public/sessions',{cache:'no-store'}),j=await r.json();
+          if(!r.ok||!j.ok)throw Error(j.error||'读取会话列表失败');
+          data[1](j);
+          selected[1](Array.isArray(j.boundSessions)?j.boundSessions.slice():[]);
+          presets[1](Array.isArray(j.extraPresets)?j.extraPresets.slice():[]);
+          baseRev.current=Number(props.profile&&props.profile.revision)||baseRev.current;
+        }catch(e){error[1](String(e.message||e))}finally{busy[1](false)}
+      }
+      React.useEffect(function(){load()},[]);
+      async function saveBindings(nextSessions,nextPresets,msg){
+        if(busy[0])return;busy[1](true);error[1]('');notice[1]('');
+        try{
+          var r=await fetch('/body/public/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bindings:{sessions:nextSessions,presets:nextPresets}})}),j=await r.json();
+          if(!r.ok||!j.ok)throw Error(j.error||'保存绑定失败');
+          if(j.state)props.applyState(j.state);
+          selected[1](Array.isArray(j.profile&&j.profile.bindings&&j.profile.bindings.sessions)?j.profile.bindings.sessions.slice():nextSessions);
+          presets[1](Array.isArray(j.profile&&j.profile.bindings&&j.profile.bindings.presets)?j.profile.bindings.presets.slice():nextPresets);
+          if(props.refresh)props.refresh();
+          notice[1](msg||'绑定已保存，目标会话下一轮对话立即生效（无需重启）。');
+          var r2=await fetch('/body/public/sessions',{cache:'no-store'}),j2=await r2.json();
+          if(r2.ok&&j2.ok)data[1](j2);
+        }catch(e){error[1](String(e.message||e))}finally{busy[1](false)}
+      }
+      function toggleSession(sid){
+        var cur=selected[0],has=cur.includes(sid),next=has?cur.filter(function(x){return x!==sid}):cur.concat([sid]);
+        saveBindings(next,presets[0],has?'已解除该会话的 Body 绑定。':'已绑定该会话：现在可以在该会话中直接使用 Body 工具与体感（无需开启小窝）。');
+      }
+      function addManualSession(e){
+        e.preventDefault();var v=manualId[0].trim();if(!v)return;
+        if(selected[0].includes(v)){notice[1]('该会话 ID 已经在绑定列表中。');manualId[1]('');return}
+        manualId[1]('');saveBindings(selected[0].concat([v]),presets[0],'已手动添加会话绑定：'+v);
+      }
+      function addPreset(e){
+        e.preventDefault();var v=manualPreset[0].trim();if(!v)return;
+        if(v==='standard'){error[1]('为避免影响普通工作会话，不支持直接绑定全局 standard 预设；请在上方直接勾选你想要的那几个会话。');return}
+        if(presets[0].includes(v)){notice[1]('该预设已经绑定过了。');manualPreset[1]('');return}
+        manualPreset[1]('');saveBindings(selected[0],presets[0].concat([v]),'已添加自定义预设绑定：'+v);
+      }
+      function removePreset(p){
+        saveBindings(selected[0],presets[0].filter(function(x){return x!==p}),'已移除预设绑定：'+p);
+      }
+      var list=(data[0]&&Array.isArray(data[0].sessions)?data[0].sessions:[]).filter(function(item){
+        var q=filter[0].trim().toLowerCase();if(!q)return true;
+        return [item.title,item.workspaceTitle,item.sessionId,item.agentPreset].join(' ').toLowerCase().includes(q);
+      });
+      return el('section',{className:'body-public-room body-session-bindings','aria-label':'绑定其他会话'},el('style',null,PUBLIC_SETTINGS_CSS),
+        el('div',{className:'bpr-card'},
+          el('div',{className:'bpr-head'},
+            el('div',null,
+              el('h3',{className:'bpr-title'},'🔗 把 Body 绑定给其他会话使用'),
+              el('p',{className:'bpr-sub',style:{marginTop:4}},'不想用内置小窝？直接勾选下面你常用的聊天会话，它就能立刻获得 Body 的工具权限与实时体感，且不会影响其他工作窗口。')),
+            el('div',{className:'bpr-badges'},
+              el('span',{className:'bpr-pill accent'},'已绑定 '+selected[0].length+' 个会话'),
+              el('button',{type:'button',disabled:busy[0],onClick:load},busy[0]?'读取中…':'🔄 刷新会话列表'))),
+          bodyOptionHelp('bindings.sessions'),
+          error[0]?el('div',{className:'bpr-toast error',role:'alert',style:{marginTop:8}},error[0]):null,
+          notice[0]?el('div',{className:'bpr-toast success',role:'status',style:{marginTop:8}},notice[0]):null,
+          data[0]&&data[0].reason?el('p',{className:'bpr-sub',style:{marginTop:8}},data[0].reason):null,
+          el('div',{className:'bpr-row',style:{marginTop:10,marginBottom:10}},
+            el('input',{style:{flex:'1 1 200px'},value:filter[0],placeholder:'按会话标题、工作区名或 ID 筛选…',onChange:function(e){filter[1](e.target.value)}})),
+          !data[0]?el('p',{className:'bpr-sub'},'正在读取当前 DSH 中的会话列表…'):
+          !list.length?el('p',{className:'bpr-sub'},'没有找到匹配的会话。你可以先在 DSH 左侧建一个聊天会话，点右上角「刷新会话列表」，或在下方手动输入会话 ID。'):
+          el('div',{className:'bpr-room-toggles'},
+            list.map(function(item){
+              var isBound=selected[0].includes(item.sessionId);
+              var lockedByRoom=item.isRoomHome||item.viaPreset;
+              return el('label',{key:item.sessionId,className:'bpr-room-toggle'},
+                el('span',{className:'bpr-room-toggle-head'},
+                  el('input',{type:'checkbox',disabled:busy[0]||lockedByRoom,checked:lockedByRoom||isBound,onChange:function(){toggleSession(item.sessionId)}}),
+                  el('span',null,item.title),
+                  item.isRoomHome?el('span',{className:'bpr-pill sky'},'小窝专属会话（自动生效）'):
+                  item.viaPreset?el('span',{className:'bpr-pill sky'},'经由预设 '+item.agentPreset+' 生效'):
+                  isBound?el('span',{className:'bpr-pill accent'},'已绑定'):null,
+                  item.archived?el('span',{className:'bpr-pill'},'已归档'):null,
+                  item.missing?el('span',{className:'bpr-pill'},'列表未返回，取消勾选可移除'):null),
+                el('small',{className:'body-option-help'},'工作区：'+item.workspaceTitle+' · 预设：'+(item.agentPreset||'未知')+' · 会话 ID：'+item.sessionId));
+            })),
+          el('form',{onSubmit:addManualSession,className:'bpr-row',style:{marginTop:12}},
+            el('input',{style:{flex:'1 1 220px'},value:manualId[0],placeholder:'手动输入会话 ID（例如 session-xxxx）…',onChange:function(e){manualId[1](e.target.value)}}),
+            el('button',{type:'submit',disabled:busy[0]||!manualId[0].trim()},'手动绑定该会话')),
+          el('details',{className:'bpr-details',style:{marginTop:12}},
+            el('summary',null,'进阶：按自定义预设 ID 批量绑定（当前 '+presets[0].length+' 个）'),
+            bodyOptionHelp('bindings.presets'),
+            el('form',{onSubmit:addPreset,className:'bpr-row',style:{marginTop:8}},
+              el('input',{style:{flex:'1 1 200px'},value:manualPreset[0],placeholder:'输入自定义预设 ID（不能填 standard）…',onChange:function(e){manualPreset[1](e.target.value)}}),
+              el('button',{type:'submit',disabled:busy[0]||!manualPreset[0].trim()},'添加预设')),
+            presets[0].length?el('div',{className:'bpr-chip-list',style:{marginTop:8}},
+              presets[0].map(function(p){
+                return el('span',{key:p,className:'bpr-pill'},p,' ',el('button',{type:'button',disabled:busy[0],onClick:function(){removePreset(p)},style:{padding:'1px 6px',fontSize:11,marginLeft:4}},'移除'));
+              })):el('p',{className:'bpr-sub',style:{marginTop:6}},'暂无额外的自定义预设绑定。'))));
+    }
+
     function MemoryConnectionPanel(props){
       var p=props.profile,draft=useBodySettingsDraft(p,function(v){return {external:Boolean(v.features.memory),record:Boolean(v.local.experiences),writes:Object.assign({body:false,room:false,growth:false},v.memoryWrite)}}),external=[draft[0].external,function(v){draft[1](function(old){return Object.assign({},old,{external:v})})}],record=[draft[0].record,function(v){draft[1](function(old){return Object.assign({},old,{record:v})})}],help=React.useState(null),busy=React.useState(false),error=React.useState(''),notice=React.useState(''),ref=React.useRef(null),writes=[draft[0].writes,function(v){draft[1](function(old){return Object.assign({},old,{writes:v})})}];
       async function load(){var r=await fetch('/body/public/memory-help'),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'接入资料读取失败');help[1](j)}
@@ -446,3 +558,314 @@
     PUBLIC_SETTINGS_CSS += '.body-option-help{display:block;font-size:12px;line-height:1.65;margin:6px 0 10px;color:var(--body-s-muted,var(--dsw-alias-label-secondary,#b4c7cb));font-weight:400;white-space:normal;overflow-wrap:anywhere}.body-option-guide{margin:12px 0 18px}.body-option-guide summary{cursor:pointer;font-size:13px}.body-option-guide p{margin:10px 0}.body-option-guide .body-option-help{margin-top:3px}.body-settings label>.body-option-help{max-width:68ch}';
 
     PUBLIC_SETTINGS_CSS += '.body-settings-conflict{margin:12px 0 18px;padding:10px 0;border-top:1px solid var(--body-s-border,#45616a);border-bottom:1px solid var(--body-s-border,#45616a)}.body-settings-conflict p{font-size:13px;line-height:1.65}';
+
+    PUBLIC_SETTINGS_CSS += [
+      '.bsl-wrap{display:flex;flex-direction:column;gap:14px;color:var(--dsw-alias-label-primary,var(--xc4,#e8eeeb))}',
+      '.bsl-wrap input:not([type=checkbox]){font:inherit;padding:8px 11px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,var(--xc6,#53767d));background:var(--dsw-alias-bg-layer-1,var(--xc7,#203b47));color:var(--dsw-alias-label-primary,var(--xc4,#eef6f5));font-size:13px}',
+      '.bsl-wrap button{font:inherit;padding:7px 11px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,var(--xc6,#53767d));background:var(--dsw-alias-bg-layer-1,var(--xc7,#203b47));color:var(--dsw-alias-label-primary,var(--xc4,#eef6f5));cursor:pointer;font-size:13px}',
+      '.bsl-wrap button:hover{filter:brightness(1.1)}',
+      '.bsl-wrap button.primary{background:#81bcb0;color:#102a30;border-color:#81bcb0;font-weight:700}',
+      '.bsl-modebar{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:10px;background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.1));border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.22))}',
+      '.bsl-modebtn{flex:1 1 110px;padding:8px 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary,inherit);font-weight:600;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}',
+      '.bsl-modebtn.active-save{background:rgba(129,188,176,.22);border-color:rgba(129,188,176,.65);color:var(--dsw-alias-label-primary,inherit)}',
+      '.bsl-modebtn.active-load{background:rgba(110,175,235,.22);border-color:rgba(110,175,235,.65);color:var(--dsw-alias-label-primary,inherit)}',
+      '.bsl-modebtn.active-auto{background:rgba(218,176,108,.22);border-color:rgba(218,176,108,.65);color:var(--dsw-alias-label-primary,inherit)}',
+      '.bsl-dirbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.08));border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.2));font-size:12px}',
+      '.bsl-dirbar code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;word-break:break-all;color:var(--dsw-alias-label-primary,inherit)}',
+      '.bsl-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}',
+      '.bsl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
+      '@media(max-width:700px){.bsl-grid{grid-template-columns:1fr}}',
+      '.bsl-slot{position:relative;display:flex;gap:12px;padding:11px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.25));background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-1,rgba(127,127,127,.07)));transition:border-color .15s,transform .15s,box-shadow .15s;min-height:112px}',
+      '.bsl-slot.filled:hover{border-color:rgba(129,188,176,.75);box-shadow:0 4px 16px rgba(0,0,0,.14)}',
+      '.bsl-slot.mode-load.filled:hover{border-color:rgba(110,175,235,.8)}',
+      '.bsl-slot.empty{border-style:dashed;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;opacity:.92}',
+      '.bsl-slot.empty.clickable{cursor:pointer}',
+      '.bsl-slot.empty.clickable:hover{border-color:rgba(129,188,176,.8);background:rgba(129,188,176,.08)}',
+      '.bsl-slot.empty.dim{opacity:.52}',
+      '.bsl-thumb{position:relative;flex:0 0 68px;width:68px;height:90px;border-radius:8px;overflow:hidden;border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.25));background:rgba(15,28,36,.38)}',
+      '.bsl-thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}',
+      '.bsl-phase-tag{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-size:10px;line-height:1.3;text-align:center;background:rgba(10,18,26,.78);color:#eef6f5;font-weight:600}',
+      '.bsl-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px}',
+      '.bsl-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.bsl-num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;background:rgba(129,188,176,.22);border:1px solid rgba(129,188,176,.45);color:var(--dsw-alias-label-primary,inherit);letter-spacing:.04em}',
+      '.bsl-num.auto{background:rgba(218,176,108,.22);border-color:rgba(218,176,108,.5)}',
+      '.bsl-title{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;color:var(--dsw-alias-label-primary,inherit)}',
+      '.bsl-meta{font-size:11.5px;line-height:1.45;color:var(--dsw-alias-label-secondary,#9fb7be);display:flex;flex-wrap:wrap;gap:4px 8px}',
+      '.bsl-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:650;border:1px solid rgba(129,188,176,.55);background:rgba(129,188,176,.18);color:var(--dsw-alias-label-primary,var(--xc4,#eef6f5))}',
+      '.bsl-badge.theme{padding:1px 7px;font-size:11px;border-color:rgba(167,145,202,.55);background:rgba(167,145,202,.2);color:var(--dsw-alias-label-primary,var(--xc4,#eef6f5))}',
+      '.bsl-actions{display:flex;flex-direction:column;gap:4px;margin-top:3px}',
+      '.bsl-act-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}',
+      '.bsl-actions button{padding:4px 8px;font-size:11.5px;border-radius:6px;line-height:1.35;border:1px solid var(--dsw-alias-border-l2,var(--xc6,#53767d));background:var(--dsw-alias-bg-layer-1,var(--xc7,#203b47));color:var(--dsw-alias-label-primary,var(--xc4,#eef6f5));cursor:pointer}',
+      '.bsl-actions button.bsl-btn-load{background:rgba(110,175,235,.22);border-color:rgba(110,175,235,.65);font-weight:650}',
+      '.bsl-actions button.bsl-btn-save{background:rgba(129,188,176,.22);border-color:rgba(129,188,176,.65);font-weight:650}',
+      '.bsl-actions button.bsl-btn-danger{color:#ff9b92;border-color:rgba(255,138,128,.45)}',
+      '.bsl-file-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--dsw-alias-border-l2,var(--xc6,#53767d));border-radius:8px;background:var(--dsw-alias-bg-layer-1,var(--xc7,#203b47));color:var(--dsw-alias-label-primary,var(--xc4,#eef6f5));cursor:pointer;font-size:13px;font-weight:600;margin:0}',
+      '.bsl-file-btn input{display:none}'
+    ].join('');
+
+    function SaveLoadPanel(props){
+      var profile=props.profile||{};
+      var mode=React.useState('save');
+      var list=React.useState([]);
+      var saveDir=React.useState('');
+      var slotCount=React.useState(12);
+      var note=React.useState('');
+      var keepBindings=React.useState(true);
+      var busy=React.useState(false);
+      var loaded=React.useState(false);
+      var error=React.useState('');
+      var notice=React.useState('');
+      var fileRef=React.useRef(null);
+
+      function fmtBytes(n){
+        var b=Number(n)||0;
+        if(b<1024)return b+' B';
+        if(b<1024*1024)return (b/1024).toFixed(1)+' KB';
+        return (b/(1024*1024)).toFixed(2)+' MB';
+      }
+      function fmtTime(iso){
+        var d=new Date(iso);
+        if(!Number.isFinite(d.getTime()))return String(iso||'');
+        var pad=function(x){return String(x).padStart(2,'0')};
+        return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+      }
+      function portraitUrl(item){
+        var t=item&&item.theme&&item.theme!=='default'?item.theme:'';
+        var p=item&&item.phase||'calm';
+        return t?'/body/portrait/'+encodeURIComponent(t)+'/'+encodeURIComponent(p)+'.png':'/body/portrait/'+encodeURIComponent(p)+'.png';
+      }
+      async function loadList(silent){
+        if(!silent){error[1]('');}
+        try{
+          var r=await fetch('/body/public/backups',{cache:'no-store'}),j=await r.json();
+          if(!r.ok||!j.ok)throw Error(j.error||'读取存档列表失败');
+          list[1](Array.isArray(j.backups)?j.backups:[]);
+          if(j.saveDir)saveDir[1](j.saveDir);
+          if(j.slotCount)slotCount[1](Number(j.slotCount)||12);
+          loaded[1](true);
+        }catch(e){error[1](String(e.message||e));loaded[1](true)}
+      }
+      React.useEffect(function(){loadList(true)},[]);
+
+      async function runOp(fn){
+        if(busy[0])return;
+        busy[1](true);error[1]('');notice[1]('');
+        try{await fn()}catch(e){error[1](String(e.message||e))}finally{busy[1](false)}
+      }
+      async function postJson(route,body){
+        var r=await fetch('/body/public/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})}),j=await r.json();
+        if(!r.ok||!j.ok)throw Error(j.error||'操作失败');
+        if(Array.isArray(j.backups))list[1](j.backups);
+        if(j.saveDir)saveDir[1](j.saveDir);
+        if(j.state&&props.applyState)props.applyState(j.state);
+        return j;
+      }
+      async function saveToSlot(slotNum,existing){
+        if(existing&&!window.confirm('覆盖「存档 NO.'+String(slotNum).padStart(2,'0')+'」？\n原存档：'+(existing.label||existing.displayName||'未命名')+'（'+fmtTime(existing.createdAt)+'）'))return;
+        await runOp(async function(){
+          await postJson('settings',{ui:readLocalBodyUi(profile.ui)});
+          var labelText=note[0].trim()||(existing&&existing.label?existing.label:'');
+          var j=await postJson('backup',{slot:slotNum,label:labelText,kind:'slot'});
+          note[1]('');
+          notice[1]('已存入「存档 NO.'+String(slotNum).padStart(2,'0')+'」'+(j.backup&&j.backup.label?'（'+j.backup.label+'）':'')+'，保存在 save 文件夹。');
+        });
+      }
+      async function quickSave(){
+        var bySlot={};
+        list[0].forEach(function(item){if(item.slot)bySlot[item.slot]=item});
+        var emptySlot=null;
+        for(var i=1;i<=slotCount[0];i++){if(!bySlot[i]){emptySlot=i;break}}
+        await runOp(async function(){
+          await postJson('settings',{ui:readLocalBodyUi(profile.ui)});
+          var labelText=note[0].trim();
+          if(emptySlot){
+            await postJson('backup',{slot:emptySlot,label:labelText||'快速存档',kind:'slot'});
+            note[1]('');
+            notice[1]('已快速存入空槽位「NO.'+String(emptySlot).padStart(2,'0')+'」。');
+          }else{
+            await postJson('backup',{label:labelText||'快速备份',kind:'quick'});
+            note[1]('');
+            notice[1]('12 个槽位已满，已另存一份快速备份到「自动保护与历史」中。');
+          }
+        });
+      }
+      async function loadSave(item){
+        var title=item.slot?'存档 NO.'+String(item.slot).padStart(2,'0'):(item.label||'本机备份');
+        var msg='确认读取「'+title+'」？\n角色：'+(item.displayName||profile.displayName)+' · 阶段：'+(item.phaseLabel||'')+' · 主题：'+(item.themeLabel||'')+'\n时间：'+fmtTime(item.createdAt)+'\n\n读档前会自动把当前进度另存一份「读档前自动保护」；读档后设备停止、角色休眠、自动活动暂停'+(keepBindings[0]?'，当前已绑定的会话将为你保留。':'。');
+        if(!window.confirm(msg))return;
+        await runOp(async function(){
+          var j=await postJson('restore',{id:item.id,keepBindings:keepBindings[0]});
+          if(j.state&&j.state.publicProfile&&props.onRestoredProfile)props.onRestoredProfile(j.state.publicProfile);
+          notice[1]('读档成功！「'+title+'」已载入（读档前进度已自动保护留存）。');
+          if(props.refresh)props.refresh();
+        });
+      }
+      async function renameSave(item){
+        var next=window.prompt('修改这条存档的备注（最多 60 字，留空可清除）：',item.label||'');
+        if(next===null)return;
+        await runOp(async function(){
+          await postJson('backup/rename',{id:item.id,label:next});
+          notice[1]('存档备注已更新。');
+        });
+      }
+      async function removeSave(item){
+        var title=item.slot?'存档 NO.'+String(item.slot).padStart(2,'0'):item.id;
+        if(!window.confirm('确认永久删除「'+title+'」吗？删除后无法恢复。'))return;
+        await runOp(async function(){
+          await postJson('backup/delete',{id:item.id});
+          notice[1]('已删除存档：'+title);
+        });
+      }
+      function downloadSave(item){
+        var a=document.createElement('a');
+        a.href='/body/public/backup/download?id='+encodeURIComponent(item.id);
+        a.download=item.id;
+        a.click();
+      }
+      async function copyDir(){
+        if(!saveDir[0])return;
+        try{await navigator.clipboard.writeText(saveDir[0]);notice[1]('已复制默认 save 文件夹路径。')}catch(e){notice[1]('路径：'+saveDir[0])}
+      }
+      function doExport(){
+        if(props.exportSave)return props.exportSave();
+        runOp(async function(){
+          await postJson('settings',{ui:readLocalBodyUi(profile.ui)});
+          var r=await fetch('/body/public/export'),j=await r.json();
+          if(!r.ok||j.format!=='dsh-body-save')throw Error('导出失败');
+          var url=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})),a=document.createElement('a');
+          a.href=url;a.download='body-migration-'+(profile.character||'companion')+'-'+Date.now()+'.json';a.click();URL.revokeObjectURL(url);
+          notice[1]('完整迁移包已导出，含设置、立绘、人设与经历。');
+        });
+      }
+      function doImport(file){
+        if(!file)return;
+        if(props.importSave)return props.importSave(file);
+        runOp(async function(){
+          if(file.size>256*1024*1024)throw Error('迁移包最大256MB');
+          var save=JSON.parse(await file.text()),checked=await postJson('migration-check',{save:save}),m=checked.migration;
+          var message='将恢复 '+m.displayName+'（'+m.character+'）\n'+(m.settingsIncluded?'包含完整设置、'+m.portraitSlots+' 个立绘槽位和人设文件。':'旧版存档不含设置与立绘，将保留现有资料。')+'\n轻量经历 '+m.experienceRecords+' 条。\n当前资料会先自动备份。恢复后设备停止、进入休眠，自动活动和外部联动暂停。继续吗？';
+          if(!window.confirm(message))return;
+          var j=await postJson('restore',{save:save});
+          if(j.state&&j.state.publicProfile){applyBodyUi(j.state.publicProfile.ui);if(props.onRestoredProfile)props.onRestoredProfile(j.state.publicProfile)}
+          notice[1]('已恢复。设备停机并休眠，自动活动和外部联动已暂停；请核对目标宿主的模型配置。');
+          if(props.refresh)props.refresh();
+        });
+      }
+      function doResetAll(){
+        if(props.resetAllSettings)return props.resetAllSettings();
+        if(!window.confirm('确认重置所有设置与调参为默认值？\n重置前会自动创建完整本机备份；已有身体数据、日记、回忆和立绘素材均会保留。'))return;
+        runOp(async function(){
+          var j=await postJson('settings-reset',{});
+          if(j.profile){applyBodyUi(j.profile.ui);if(props.onRestoredProfile)props.onRestoredProfile(j.profile)}
+          notice[1]('已重置所有设置与调参为默认值（重置前已自动保护备份）。');
+          await loadList(true);
+          if(props.refresh)props.refresh();
+        });
+      }
+
+      var slotMap={};
+      var autoItems=[];
+      list[0].forEach(function(item){
+        if(item.slot&&item.slot>=1&&item.slot<=slotCount[0])slotMap[item.slot]=item;
+        else autoItems.push(item);
+      });
+      var filledCount=Object.keys(slotMap).length;
+      var slots=[];
+      for(var idx=1;idx<=slotCount[0];idx++)slots.push({num:idx,item:slotMap[idx]||null});
+
+      return el('section',{className:'body-public-room bsl-wrap','aria-label':'游戏风存档与读档'},el('style',null,PUBLIC_SETTINGS_CSS),
+        el('div',{className:'bpr-card'},
+          el('div',{className:'bpr-head'},
+            el('div',null,
+              el('h3',{className:'bpr-title'},'💾 存档与读档'),
+              el('p',{className:'bpr-sub',style:{marginTop:4}},'像游戏存档一样随时留档、回档；所有本机存档统一存放在角色专属的 save 文件夹，读档前会自动保护当前进度。')),
+            el('div',{className:'bpr-badges'},
+              el('span',{className:'bsl-badge'},'已用槽位 '+filledCount+' / '+slotCount[0]),
+              el('button',{type:'button',disabled:busy[0],onClick:function(){loadList(false)}},'🔄 刷新'))),
+          el('div',{className:'bsl-dirbar',style:{marginTop:10}},
+            el('span',null,'📁 默认 save 文件夹：',el('code',null,saveDir[0]||'body-public/'+(profile.character||'companion')+'/save')),
+            saveDir[0]?el('button',{type:'button',onClick:copyDir,style:{padding:'3px 9px',fontSize:12}},'复制路径'):null),
+          el('div',{className:'bsl-modebar',role:'tablist','aria-label':'存档模式切换',style:{marginTop:12}},
+            el('button',{type:'button',role:'tab','aria-selected':mode[0]==='save',className:'bsl-modebtn'+(mode[0]==='save'?' active-save':''),onClick:function(){mode[1]('save')}},'💾 存档模式 (SAVE)'),
+            el('button',{type:'button',role:'tab','aria-selected':mode[0]==='load',className:'bsl-modebtn'+(mode[0]==='load'?' active-load':''),onClick:function(){mode[1]('load')}},'📂 读档模式 (LOAD)'),
+            el('button',{type:'button',role:'tab','aria-selected':mode[0]==='auto',className:'bsl-modebtn'+(mode[0]==='auto'?' active-auto':''),onClick:function(){mode[1]('auto')}},'🛡️ 自动保护与历史 ('+autoItems.length+')')),
+          el('div',{className:'bsl-toolbar',style:{marginTop:12}},
+            el('input',{style:{flex:'1 1 200px'},maxLength:60,value:note[0],placeholder:'存档备注（可选，如：告白前）…',onChange:function(e){note[1](e.target.value)}}),
+            el('button',{type:'button',className:'primary',disabled:busy[0],onClick:quickSave},busy[0]?'处理中…':'⚡ 快速存档'),
+            el('label',{style:{display:'inline-flex',alignItems:'center',margin:0,fontSize:12.5,cursor:'pointer'}},
+              el('input',{type:'checkbox',checked:keepBindings[0],onChange:function(e){keepBindings[1](e.target.checked)}}),
+              '本机读档保留已绑定会话')),
+          error[0]?el('div',{className:'bpr-toast error',role:'alert',style:{marginTop:10}},error[0]):null,
+          notice[0]?el('div',{className:'bpr-toast success',role:'status',style:{marginTop:10}},notice[0]):null,
+          !loaded[0]?el('p',{className:'bpr-sub',style:{marginTop:12}},'正在读取 save 文件夹中的存档…'):
+          mode[0]==='auto'?el('div',{style:{marginTop:12}},
+            el('p',{className:'bpr-sub',style:{marginBottom:10}},'每次读档、导入或重置设置前，系统都会在这里自动留存一份保护存档（自动保护最多保留最新 12 份，不会影响你手动存入的 1–12 号槽位）。'),
+            !autoItems.length?el('p',{className:'bpr-sub'},'暂无自动保护或历史备份记录。'):
+            el('div',{className:'bsl-grid'},
+              autoItems.map(function(item){
+                return el('div',{key:item.id,className:'bsl-slot filled mode-load'},
+                  el('div',{className:'bsl-thumb'},
+                    el('img',{src:portraitUrl(item),alt:item.displayName||'立绘',loading:'lazy'}),
+                    el('span',{className:'bsl-phase-tag'},item.phaseLabel||'平静')),
+                  el('div',{className:'bsl-info'},
+                    el('div',null,
+                      el('div',{className:'bsl-top'},
+                        el('span',{className:'bsl-num auto'},item.kind==='auto'?'自动保护':item.legacy?'旧版备份':'快速备份'),
+                        el('span',{className:'bsl-title',title:item.label||item.id},item.label||item.displayName||'本机快照')),
+                      el('div',{className:'bsl-meta',style:{marginTop:4}},
+                        el('span',null,fmtTime(item.createdAt)),
+                        el('span',null,(item.displayName||'')+' · '+(item.themeLabel||'默认')),
+                        el('span',null,'经历 '+(item.experienceRecords||0)+' 条'),
+                        el('span',null,fmtBytes(item.bytes)))),
+                    el('div',{className:'bsl-actions'},
+                      el('button',{type:'button',className:'bsl-btn-load',disabled:busy[0],onClick:function(){loadSave(item)}},'📂 读取'),
+                      el('button',{type:'button',disabled:busy[0],onClick:function(){renameSave(item)}},'✏️ 备注'),
+                      el('button',{type:'button',disabled:busy[0],onClick:function(){downloadSave(item)}},'⬇️ 导出'),
+                      el('button',{type:'button',className:'bsl-btn-danger',disabled:busy[0],onClick:function(){removeSave(item)}},'🗑️'))));
+              }))):
+          el('div',{className:'bsl-grid',style:{marginTop:12}},
+            slots.map(function(entry){
+              var numStr=String(entry.num).padStart(2,'0');
+              var item=entry.item;
+              if(!item){
+                var canSave=mode[0]==='save';
+                return el('div',{key:'slot-'+numStr,className:'bsl-slot empty'+(canSave?' clickable':' dim'),onClick:canSave&&!busy[0]?function(){saveToSlot(entry.num,null)}:undefined},
+                  el('span',{className:'bsl-num'},'NO.'+numStr),
+                  el('strong',{style:{fontSize:13}},canSave?'＋ 空存档槽（点击存入当前进度）':'空存档槽'),
+                  el('small',{className:'body-option-help',style:{margin:0}},canSave?'将保存到 save/slot-'+numStr+'.json':'切回「存档模式」即可存入进度'));
+              }
+              return el('div',{key:'slot-'+numStr,className:'bsl-slot filled mode-'+mode[0]},
+                el('div',{className:'bsl-thumb'},
+                  el('img',{src:portraitUrl(item),alt:item.displayName||'立绘',loading:'lazy'}),
+                  el('span',{className:'bsl-phase-tag'},item.phaseLabel||'平静')),
+                el('div',{className:'bsl-info'},
+                  el('div',null,
+                    el('div',{className:'bsl-top'},
+                      el('span',{className:'bsl-num'},'NO.'+numStr),
+                      el('span',{className:'bsl-title',title:item.label||item.displayName},item.label||(item.displayName+' 的存档')),
+                      el('span',{className:'bsl-badge theme'},item.themeLabel||'默认')),
+                    el('div',{className:'bsl-meta',style:{marginTop:4}},
+                      el('span',null,fmtTime(item.createdAt)),
+                      el('span',null,'欲 '+item.desire+' / 寂 '+item.loneliness),
+                      el('span',null,'经历 '+(item.experienceRecords||0)+' 条'),
+                      el('span',null,fmtBytes(item.bytes)))),
+                  el('div',{className:'bsl-actions'},
+                    el('div',{className:'bsl-act-row'},
+                      mode[0]==='load'?el('button',{type:'button',className:'bsl-btn-load',disabled:busy[0],onClick:function(){loadSave(item)}},'📂 读取此档'):null,
+                      mode[0]==='save'?el('button',{type:'button',className:'bsl-btn-save',disabled:busy[0],onClick:function(){saveToSlot(entry.num,item)}},'💾 覆盖存入'):null,
+                      mode[0]==='save'?el('button',{type:'button',className:'bsl-btn-load',disabled:busy[0],onClick:function(){loadSave(item)}},'📂 读取'):null,
+                      mode[0]==='load'?el('button',{type:'button',disabled:busy[0],onClick:function(){saveToSlot(entry.num,item)}},'💾 覆盖'):null),
+                    el('div',{className:'bsl-act-row'},
+                      el('button',{type:'button',disabled:busy[0],onClick:function(){renameSave(item)}},'✏️ 备注'),
+                      el('button',{type:'button',disabled:busy[0],onClick:function(){downloadSave(item)}},'⬇️ 导出'),
+                      el('button',{type:'button',className:'bsl-btn-danger',disabled:busy[0],onClick:function(){removeSave(item)}},'🗑️ 删除')))));
+            }))),
+        el('div',{className:'bpr-card'},
+          el('h4',{className:'bpr-title',style:{fontSize:14,marginBottom:6}},'📦 跨设备迁移与维护'),
+          el('p',{className:'bpr-sub',style:{marginBottom:10}},'换电脑或升级大版本前，可导出完整迁移包（含设置、立绘、基础人设、成长经历与预算，最大 256MB）；支持导入新版迁移包与旧版存档。'),
+          el('div',{className:'actions',style:{marginTop:8,alignItems:'center'}},
+            el('button',{type:'button',disabled:busy[0],onClick:doExport},'📤 导出完整迁移包 (.json)'),
+            el('label',{className:'bsl-file-btn'},'📥 导入存档 / 迁移包',el('input',{ref:fileRef,type:'file',accept:'.json,application/json',disabled:busy[0],onChange:function(e){var f=e.target.files&&e.target.files[0];if(e.target)e.target.value='';if(f)doImport(f)}})),
+            el('button',{type:'button',disabled:busy[0],onClick:doResetAll},'🔄 重置所有设置')),
+          bodyOptionGuides(['data.export','data.backup','data.list','data.import','data.restore'],'存档、读档与跨设备迁移说明')));
+    }

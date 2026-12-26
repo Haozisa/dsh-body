@@ -42,3 +42,88 @@ test('ACP 截断回执不登记活动、日记或成长，重复请求不重复�
  await a.room.wake({requestId:'truncated'}).catch(()=>{});
  assert.equal(a.calls(),1);
 });
+
+test('兴趣选择跨重启、改主意、撤回和成长开关；不额外调用模型',async t=>{
+ const f=fixture(t)
+ f.settings.save({features:{growth:true}})
+ f.options.readSources=()=>[]
+ const room=createPublicRoom(f.options)
+ t.after(()=>room.close())
+ const decide=(activity,extra={})=>f.behavior(()=>({raw:JSON.stringify({activity,sourceIds:[],mood:'安静',diary:'独处了一会。',nextWakeMinutes:120,...extra})}))
+ decide('draw',{initiative:'self',revisit:'again'})
+ await room.wake({requestId:'one'})
+ f.advance(7200000)
+ const next=createPublicRoom(f.options)
+ t.after(()=>next.close())
+ decide('observe',{revisit:'drop',appraisal:{source:'one',sign:1}})
+ await next.wake({requestId:'two'})
+ assert.equal(f.lastPrompt().choice.revisit,'draw')
+ assert.equal(f.lastPrompt().choice.review.id,'one')
+ assert.deepEqual(next.store.read().runs.at(-1).appraisal,{source:'one',sign:1})
+ f.advance(22*3600000)
+ decide('observe',{appraisal:{source:'one',sign:1}})
+ await next.wake({requestId:'three'})
+ assert.equal(f.lastPrompt().choice.revisit,undefined)
+ assert.equal(f.lastPrompt().choice.review,undefined)
+ assert.equal(next.store.read().runs.at(-1).appraisal,undefined)
+ next.retractDiary({id:'room-diary:two',reason:'撤回'})
+ f.settings.save({features:{growth:false}})
+ f.advance(7200000)
+ await next.wake({requestId:'four'})
+ assert.equal(f.lastPrompt().choice.review,undefined)
+ assert.equal(f.calls(),4)
+ assert.equal(f.commits(),1)
+})
+
+test('成长认识影响活动只关联有效版本与回执，不把角色选择当成反馈',async t=>{
+ const f=fixture(t)
+ f.settings.save({features:{growth:true}})
+ const entry={id:'growth-a',version:1,stage:'tentative',injected:true,context:'独处',behavior:'画画'}
+ f.options.readViews=()=>({entries:[entry]})
+ const room=createPublicRoom(f.options)
+ t.after(()=>room.close())
+ let i=0
+ f.behavior(prompt=>{
+  if(i++)entry.version++
+  return {raw:JSON.stringify({activity:'draw',sourceIds:[],mood:'开心',diary:'画了几笔。',nextWakeMinutes:90,influencedBy:'growth-a'})}
+ })
+ const a=await room.wake({requestId:'act1'})
+ assert.equal(a.run.choiceLink.receipt,a.run.activityReceipt)
+ f.advance(7200000)
+ const b=await room.wake({requestId:'act2'})
+ assert.equal(f.lastPrompt().choice.previous.length,1)
+ assert.equal(b.run.choiceLink,undefined)
+ assert.equal(f.body().selfGrowth?.entries?.length||0,0)
+})
+
+test('没有偏好打分也能跨周回想；单次受挫不等于长期反感，撤回后不再引用',async t=>{
+ const f=fixture(t)
+ f.settings.save({features:{growth:true}})
+ f.options.readSources=()=>[]
+ const room=createPublicRoom(f.options)
+ t.after(()=>room.close())
+ let time=0
+ async function choose(day,activity,extra={}){
+  f.advance((day-time)*86400000)
+  time=day
+  f.behavior(()=>({raw:JSON.stringify({activity,sourceIds:[],initiative:'self',mood:'有点好奇',
+   diary:'今天第'+day+'天，换了个角度观察。',nextWakeMinutes:180,...extra})}))
+  await room.wake({requestId:'activity-'+day})
+  return f.lastPrompt().choice
+ }
+ await choose(0,'draw',{revisit:'again'})
+ const a=await choose(2,'draw',{appraisal:{source:'activity-0',sign:0,summary:'上次没画好，还想试试'}})
+ assert.equal(a.review.feeling,'有点好奇')
+ assert.match(a.review.event,/第0天/)
+ const b=await choose(7,'draw')
+ assert.equal(b.experience.patterns[0].earlier.reflection,'上次没画好，还想试试')
+ assert.equal(b.experience.patterns[0].stage,'resumed')
+ const c=await choose(8,'observe')
+ assert.equal(c.experience.patterns[0].stage,'recurring')
+ assert.deepEqual(c.tendencies,[])
+ room.retractDiary({id:'room-diary:activity-2',reason:'记录失效'})
+ const d=await choose(9,'observe')
+ assert.equal(d.experience.patterns[0].days,2)
+ assert.doesNotMatch(JSON.stringify(d),/上次没画好/)
+ assert.equal(f.calls(),5)
+})

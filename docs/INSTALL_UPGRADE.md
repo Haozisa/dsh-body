@@ -2,13 +2,13 @@
 
 ## 已验证的环境
 
-本版建议使用 Windows、DSH 0.2.1-rc.2，以及 Node.js 22.18.0 / 24.21.0。建议先使用这组环境；其他系统的自动检查配置已提供，但尚未取得远端 CI 结果。
+本版已在 Windows 上隔离验证 **DSH 0.2.1-rc.2、0.2.2-rc.5、0.3.0-rc.2 / rc.3 / rc.4 / rc.5 及最新 0.4.0-rc.1**（`web` 配置）。建议先使用上述已验证环境；其他系统的自动检查配置已提供，但尚未取得远端 CI 结果。
 
 最低 Node.js 版本为 22.18.0。虽然身体代码测试在 22.13.0 上也通过，这个版本运行受测 DSH CLI 时会直接退出，没有启动服务，因此不列为可用安装环境。DSH 老版本不能仅凭版本号假定兼容，详见[支持范围](SUPPORT_MATRIX.md)。
 
 ## 从 alpha.32 升级
 
-若遇到 `ctx.tools.schemas is not a function`，请在原来的 DSH 配置中更新 Body 主包并重启同一配置。不要删除小窝和存档。0.3.0-rc.2 / rc.3 请使用符合宿主要求的 Node（例如 24.22.3）。
+若遇到 `ctx.tools.schemas is not a function`，或在 DSH `0.3.0+` / `0.4.0-rc.1` 下性格页与人设预览提示登录校验不可用，请在原来的 DSH 配置中更新至 `alpha.35` 主包并重启同一配置。不要删除小窝和存档。0.3.0 / 0.4.0 请尽量使用符合宿主要求的 Node（官方 `engines` 要求 `^24.22.3 || >=26.13.1`）。
 
 ## 首次安装
 
@@ -18,7 +18,7 @@
 4. 通过 DSH 插件管理器安装本地 TGZ，或在下载目录运行（将 `web` 换成实际的网页配置名）：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.34.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-0.2.0-alpha.35.tgz --ignore-scripts
 ```
 
 5. 按 DSH 提示重新启动该 profile。打开「设置 → Body设置」，填写名字、称呼，保存。身体页面在左侧「Body」。
@@ -38,7 +38,7 @@ dsh body-try --from-default-profile web
 **此命令会重建指定配置，不要用于已有配置。** 确认网页能打开后停止该测试实例，在下载目录安装，再正常启动：
 
 ```text
-dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.34.tgz --ignore-scripts
+dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.35.tgz --ignore-scripts
 dsh body-try
 ```
 

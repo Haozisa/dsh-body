@@ -1,3 +1,15 @@
+# Alpha.35：外部线索喂入口与紧凑工具档位
+
+为方便用户将 `dsh-body` 作为“食材”接入自定义环境、日程插件或 `dsh-world`，新增标准化只读外部线索入口与按需工具减负：
+
+- **外部线索接口（只读上下文，不伪造主人私聊）**：
+  - HTTP：`GET /body/external-signal` 查询当前有效线索；`POST /body/external-signal` 写入（`{ eventId, source, kind, summary, occurredAt, ttlMs }`）或按 `action: "clear"` 清理。均须宿主认证。
+  - 服务 API：`bodyCompanion.feedExternalSignal(input)`、`bodyCompanion.listExternalSignals()`、`bodyCompanion.clearExternalSignals(filter)`。
+  - 线索保留原发生时刻 `occurredAt`、按 `eventId` 幂等去重、到期自动清理，仅作为 `externalSignals` 投影到运行时快照，绝不冒充主人原话或写入客观历史。
+- **工具按需减负（`toolProfile`）**：
+  - 配置项 `toolProfile` 支持 `'auto'`（默认）、`'compact'`、`'full'`。
+  - 在 `desktopPassive: true`（公开版默认）下自动启用 `compact`：直出 7 个高频核心工具，将 5 个低频维护操作折叠到 `body_more`（仍严格按动作校验功能开关），并省略已退役占位工具与非被动模式的评估工具，显著降低每回合系统提示词工具声明体积。
+
 # QQ外置联动
 
 qq.mode仅为off/external，首次默认off。qq.enabled与QQ联动开关联动；选择外置模式不会安装、启动或验证QQ插件。Body不提供内置QQ桥、OneBot连接器或QQ收发服务。升级遇到已移除的builtin模式时停用QQ联动，不自动接管为外置模式。旧连接凭据与历史账本保留原位，不读取、不导出、不重放。

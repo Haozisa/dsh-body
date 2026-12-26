@@ -1,3 +1,16 @@
+## 0.2.0-alpha.35 · DSH 0.3/0.4 适配与纯净食材全面升级
+
+- **失联发酵与独处核心人格演进（可开关）**：持续 48 小时以上客观失联记录（按香港日期分日追踪）与独处记录可触发独处内省并支撑跨日核心人格演进，并在设置页提供独立开关 `local.solitudeEvolution`（默认开启；关闭后失联不会推动核心人格偏移）；48 小时以内常规 15 条新消息 / 90 分钟节流不变；补全 `mesugaki` 气质定义。
+- **可选多日关机离线补齐（`room.catchUpOffline`，默认关闭）**：在小窝设置中新增独立开关；显式开启且停机超过 48 小时后，在当日剩余预算内（每次最多 3 步、不抢占定时日记预留额度）执行只读独处回顾；开启 `dsh-world` 兼容、外部房间或恢复存档时自动关闭。
+- **被动模式外部记忆核验保活**：在公开版默认 `desktopPassive: true` 下，新增按需/定期只读外部记忆核验刷新（`refreshGrowthMemory`），防止外接记忆插件在电脑休眠或超过 5 分钟后因核验过期导致核心人格与自动主题暂时回退，且绝不启动自主心跳或模型调用。
+- **事件原时间保留防复读**：运行时快照中的短暂状态（`short`）、待读纸条（`pendingNotes`）、设备、外部线索与失联锚点均附带原发生时刻（`at`/`since`）及已读标记（`seen:true`），防止旧情绪和旧纸条在连续多轮对话里被反复当作新事件。
+- **可选小窝允许“不做活动”与计划/结果分离**：显式支持 `activity: "observe"` 安静留白与独立可选 `plan` 字段（落盘为未完成计划 `plannedNext`），不再把打算混成已完成回执 `activityReceipt`。
+- **工具按需减负（`toolProfile: 'auto' | 'compact' | 'full'`）**：在被动模式（公开版默认 `desktopPassive: true`）自动启用 `compact` 档位，直出 7 个高频核心工具并将 5 个低频维护操作折叠到 `body_more`（逐项校验功能开关），省略已退役占位工具，降低每回合工具声明开销。
+- **核心人格演进对比视图 & 对话框名牌对齐修复**：性格面板新增 `v0 → vN` 演进时间轴、任意两版摘要/催化底色差值/`personaText` 逐句增删高亮对比；修复长阶段名导致 `.xi-adv-nameplate` 右侧错位与 `SYNC 100%` 换行遮挡问题。
+- **标准只读“外部线索喂入口”**：新增 `GET/POST /body/external-signal` 与 `bodyCompanion.feedExternalSignal()`，支持 `dsh-world`、日程或自定义环境喂入带原发生时刻与 TTL 的只读环境线索（不伪造主人私聊）。
+- **DSH 0.3.0-rc.4 / rc.5 & 0.4.0-rc.1 全面兼容与暗色设置面板适配**：`/body/state.json`、`/body/persona-preview`、`/body/growth/manage` 与 `postRoute` 统一接入兼容 `peer` / `connection.authentication` / `requestRejection` 的 `authorize`，彻底修复 DSH 0.3+ / 0.4.0 下性格页与人设预览报 `503` 的问题；修复暗色主题下「Body设置 → 小窝配置」白底低对比度与勾选框窄列挤压问题；完成 DSH `0.3.0-rc.2 / rc.4 / rc.5` 与 `0.4.0-rc.1` 实机启动与全链路接口验证。
+- **合并约定回顾与独处偏好选择**：同步 `agreements` 约定回顾与 `room-choice` / `life-choice` 独处兴趣偏好链路。
+
 ## 0.2.0-alpha.33
 
 ## 0.2.0-alpha.34 · 久别与重逢
