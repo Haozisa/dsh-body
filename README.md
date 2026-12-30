@@ -1,5 +1,8 @@
 <div align="center">
 
+> 本仓库的 npm 包名为 `@haozisa/dsh-body`。裸包名 `dsh-body` 属于其他作者。旧版用户先备份原配置与角色存档，停止原配置，确认已安装的是 Haozisa 版本后移除旧插件注册，再安装新版及对应联动包。不要同时加载新旧主包。
+
+
 # 🐋 DSH · BODY
 
 ### 给大肥鱼一个自己的身体、小窝与日常
@@ -45,22 +48,24 @@
 
 ## 🚀 快速开始
 
-1. **下载**：到 [Releases](https://github.com/Haozisa/dsh-body/releases) 下载 `dsh-body-*.tgz`（主包，必装，**无需解压**）。
+1. **下载**：到 [Releases](https://github.com/Haozisa/dsh-body/releases) 下载 `haozisa-dsh-body-*.tgz`（主包，必装，**无需解压**）。
 2. **备份**：先备份已有的角色与配置。
 3. **安装**：在 DSH 网页插件管理器选择「安装本地 TGZ」，重启同一配置。也可以命令行安装：
 
    ```text
-   dsh plugin --profile web add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
+   dsh plugin --profile web add @haozisa/dsh-body --ignore-scripts
    ```
 
 4. **首次设置**：左侧打开「Body」，进入「设置 → Body设置」，确认角色名称、人设负责人和模型，再试一次手动日常。
 
 | 安装包 | 用途 |
 | --- | --- |
-| `dsh-body-*.tgz` | ✅ 必装主插件 |
-| `dsh-body-world-compat-*.tgz` | 选装，alpha.2 兼容旧工作区及 Workspace v3（0.8.10 / 0.9.9） |
+| `haozisa-dsh-body-*.tgz` | ✅ 必装主插件 |
+| `dsh-body-world-compat-*.tgz` | 选装，alpha.3 兼容旧工作区及 Workspace v3（0.8.10 / 0.9.9） |
 | `dsh-body-qq-bridge-compat-*.tgz` | 选装，面向已有 QQ-bridge 的用户 |
 | `SHA256SUMS` | 安装包校验清单 |
+
+**alpha.37 · 安装包更名**：主包使用 `@haozisa/dsh-body`。两款联动包请同步升级至 alpha.3。
 
 **alpha.36 · 商店与按钮交互修复**：解决快速切换模式后的会话错误、分类选中错位和连续修改偏好丢失。
 
@@ -146,10 +151,10 @@ QQ凭据由原插件管理，不进入Body迁移包；恢复后外置QQ联动暂
 
 ## 安装与隔离
 
-在 GitHub 的 **Releases** 中下载主包 `dsh-body-0.2.0-alpha.36.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
+在 GitHub 的 **Releases** 中下载主包 `haozisa-dsh-body-0.2.0-alpha.37.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
+dsh plugin --profile web add ./haozisa-dsh-body-0.2.0-alpha.37.tgz --ignore-scripts
 ```
 
 重启同一个 DSH 配置后，在左侧打开「Body」。示例适用于 DSH 自带的 `web` 配置；已有用户应先备份，按实际使用的网页配置名替换。**空白自定义配置不自带网页服务**，请先按[安装指南](docs/INSTALL_UPGRADE.md)初始化。命令行需要 pnpm 和 Node.js ≥ 22.18.0。已测 Windows / DSH 0.2.1-rc.2，见[支持范围](docs/SUPPORT_MATRIX.md)。

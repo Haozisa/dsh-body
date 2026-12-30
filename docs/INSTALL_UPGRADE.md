@@ -1,5 +1,8 @@
 # 安装、升级与退出使用
 
+> 本仓库的 npm 包名为 `@haozisa/dsh-body`。裸包名 `dsh-body` 属于其他作者。旧版用户先备份原配置与角色存档，停止原配置，确认已安装的是 Haozisa 版本后移除旧插件注册，再安装新版及对应联动包。不要同时加载新旧主包。
+
+
 ## 已验证的环境
 
 本版已在 Windows 上隔离验证 **DSH 0.2.1-rc.2、0.2.2-rc.5、0.3.0-rc.2 / rc.3 / rc.4 / rc.5 及最新 0.4.0-rc.1**（`web` 配置）。建议先使用上述已验证环境；其他系统的自动检查配置已提供，但尚未取得远端 CI 结果。
@@ -18,7 +21,7 @@
 4. 通过 DSH 插件管理器安装本地 TGZ，或在下载目录运行（将 `web` 换成实际的网页配置名）：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
+dsh plugin --profile web add @haozisa/dsh-body --ignore-scripts
 ```
 
 5. 按 DSH 提示重新启动该 profile。打开「设置 → Body设置」，填写名字、称呼，保存。身体页面在左侧「Body」。
@@ -38,7 +41,7 @@ dsh body-try --from-default-profile web
 **此命令会重建指定配置，不要用于已有配置。** 确认网页能打开后停止该测试实例，在下载目录安装，再正常启动：
 
 ```text
-dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
+dsh plugin --profile body-try add ./haozisa-dsh-body-0.2.0-alpha.37.tgz --ignore-scripts
 dsh body-try
 ```
 
@@ -49,8 +52,8 @@ dsh body-try
 只安装需要的包，配置名与主包一致。先备份，确认对应第三方插件能独立运行。以下两条命令任选所需：
 
 ```text
-dsh plugin --profile web add ./dsh-body-world-compat-0.1.0-alpha.2.tgz --ignore-scripts
-dsh plugin --profile web add ./dsh-body-qq-bridge-compat-0.2.0-alpha.2.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-world-compat-0.1.0-alpha.3.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-qq-bridge-compat-0.2.0-alpha.3.tgz --ignore-scripts
 ```
 
 适配插件初始停用。重启后在插件管理器启用，再按 [世界绑定](../optional/dsh-world-compat/README.md) 或 [QQ 私聊绑定](../optional/qq-bridge-compat/README.md) 配置。使用世界原生 QQ 时，不要为同一角色再配置第二条转发链路。

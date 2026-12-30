@@ -1,6 +1,6 @@
 {
   "name": "dsh-body-qq-bridge-compat",
-  "version": "0.2.0-alpha.2",
+  "version": "0.2.0-alpha.3",
   "type": "module",
   "main": "index.js",
   "license": "MIT",
@@ -17,6 +17,6 @@
     }
   },
   "peerDependencies": {
-    "dsh-body": ">=0.2.0-alpha.11 <0.3.0"
+    "@haozisa/dsh-body": ">=0.2.0-alpha.37 <0.3.0"
   }
 }

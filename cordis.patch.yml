@@ -1,7 +1,7 @@
 # Body 公开测试版，首次启动后在 Body 设置中选择功能
 - insert:
     - id: dsh-body
-      name: dsh-body
+      name: '@haozisa/dsh-body'
       config:
         character: companion
         displayName: 大肥鱼

@@ -1,6 +1,6 @@
 {
-  "name": "dsh-body",
-  "version": "0.2.0-alpha.36",
+  "name": "@haozisa/dsh-body",
+  "version": "0.2.0-alpha.37",
   "description": "可自定义角色、按需启用玩法的 DSH 身体与成长插件",
   "license": "MIT",
   "type": "module",
@@ -50,5 +50,21 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Haozisa/dsh-body.git"
+  },
+  "homepage": "https://github.com/Haozisa/dsh-body#readme",
+  "bugs": {
+    "url": "https://github.com/Haozisa/dsh-body/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "companion"
+  ]
 }
