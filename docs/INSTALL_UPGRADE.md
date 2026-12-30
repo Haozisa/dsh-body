@@ -11,16 +11,16 @@
 
 ## 从 alpha.32 升级
 
-若遇到 `ctx.tools.schemas is not a function`，或在 DSH `0.3.0+` / `0.4.0-rc.1` 下性格页与人设预览提示登录校验不可用，请在原来的 DSH 配置中更新至 `alpha.36` 主包并重启同一配置。不要删除小窝和存档。0.3.0 / 0.4.0 请尽量使用符合宿主要求的 Node（官方 `engines` 要求 `^24.22.3 || >=26.13.1`）。
+若遇到 `ctx.tools.schemas is not a function`，或在 DSH `0.3.0+` / `0.4.0-rc.1` 下性格页与人设预览提示登录校验不可用，请在原来的 DSH 配置中按上面的迁移说明更新至新版主包并重启同一配置。不要删除小窝和存档。0.3.0 / 0.4.0 请尽量使用符合宿主要求的 Node（官方 `engines` 要求 `^24.22.3 || >=26.13.1`）。
 
 ## 首次安装
 
 1. 先安装并启动 DSH，确认它自己的网页、插件管理器和模型目录正常。若使用下面的命令行安装，先运行 `pnpm --version`：DSH 的 `plugin` 命令会转交给 pnpm，须确保它已安装并位于 PATH；仅安装 Node 和 npm 不一定包含 pnpm。pnpm 的安装方式使用其[官方说明](https://pnpm.io/installation)。
 2. 选择要使用的网页配置。示例用 DSH 自带的 `web`。已有配置先导出存档并备份；使用插件管理器时，确认打开的是目标配置的网页。
-3. 从同一条 Release 下载主包和 `SHA256SUMS`，核对对应文件的校验值。Windows 可用 `Get-FileHash -Algorithm SHA256 <文件>`，Linux 可用 `sha256sum <文件>`。请勿把 GitHub 自动生成的源码压缩包当作插件。
-4. 通过 DSH 插件管理器安装本地 TGZ，或在下载目录运行（将 `web` 换成实际的网页配置名）：
+3. 选择一种安装方式：直接通过 npm 安装，或从同一条 Release 下载主包和 `SHA256SUMS`，核对校验值后在 DSH 插件管理器安装本地 TGZ。
+4. 如果选择 npm，在终端执行以下命令（不必下载 TGZ）：
 
-```text
+```sh
 dsh plugin --profile web add @haozisa/dsh-body --ignore-scripts
 ```
 
@@ -41,7 +41,7 @@ dsh body-try --from-default-profile web
 **此命令会重建指定配置，不要用于已有配置。** 确认网页能打开后停止该测试实例，在下载目录安装，再正常启动：
 
 ```text
-dsh plugin --profile body-try add ./haozisa-dsh-body-0.2.0-alpha.37.tgz --ignore-scripts
+dsh plugin --profile body-try add @haozisa/dsh-body --ignore-scripts
 dsh body-try
 ```
 

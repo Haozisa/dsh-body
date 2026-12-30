@@ -1,8 +1,5 @@
 <div align="center">
 
-> 本仓库的 npm 包名为 `@haozisa/dsh-body`。裸包名 `dsh-body` 属于其他作者。旧版用户先备份原配置与角色存档，停止原配置，确认已安装的是 Haozisa 版本后移除旧插件注册，再安装新版及对应联动包。不要同时加载新旧主包。
-
-
 # 🐋 DSH · BODY
 
 ### 给大肥鱼一个自己的身体、小窝与日常
@@ -48,15 +45,15 @@
 
 ## 🚀 快速开始
 
-1. **下载**：到 [Releases](https://github.com/Haozisa/dsh-body/releases) 下载 `haozisa-dsh-body-*.tgz`（主包，必装，**无需解压**）。
-2. **备份**：先备份已有的角色与配置。
-3. **安装**：在 DSH 网页插件管理器选择「安装本地 TGZ」，重启同一配置。也可以命令行安装：
+> **从 alpha.36 或更早版本升级**：先备份角色存档和配置，停止对应的 DSH 实例，确认旧插件来自 `Haozisa/dsh-body` 后再移除旧注册。不要同时加载新旧主包。裸包名 `dsh-body` 属于其他作者。
 
-   ```text
-   dsh plugin --profile web add @haozisa/dsh-body --ignore-scripts
-   ```
+在终端运行以下命令即可安装 [@haozisa/dsh-body](https://www.npmjs.com/package/@haozisa/dsh-body)，无需提前下载文件。使用自定义配置时，把 `web` 换成实际配置名。
 
-4. **首次设置**：左侧打开「Body」，进入「设置 → Body设置」，确认角色名称、人设负责人和模型，再试一次手动日常。
+```sh
+dsh plugin --profile web add @haozisa/dsh-body --ignore-scripts
+```
+
+重启同一配置，在左侧打开「Body」，进入「设置 → Body设置」确认角色和模型。需要手动安装或选装联动包时，到 [Releases](https://github.com/Haozisa/dsh-body/releases) 下载对应 TGZ，无需解压。
 
 | 安装包 | 用途 |
 | --- | --- |
@@ -151,11 +148,7 @@ QQ凭据由原插件管理，不进入Body迁移包；恢复后外置QQ联动暂
 
 ## 安装与隔离
 
-在 GitHub 的 **Releases** 中下载主包 `haozisa-dsh-body-0.2.0-alpha.37.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
-
-```text
-dsh plugin --profile web add ./haozisa-dsh-body-0.2.0-alpha.37.tgz --ignore-scripts
-```
+命令行安装请用上方的 [npm 命令](#-快速开始)。也可以从 [Releases](https://github.com/Haozisa/dsh-body/releases) 下载 `haozisa-dsh-body-*.tgz`，在 DSH 网页插件管理器中选择「安装本地 TGZ」。两种方式任选其一。
 
 重启同一个 DSH 配置后，在左侧打开「Body」。示例适用于 DSH 自带的 `web` 配置；已有用户应先备份，按实际使用的网页配置名替换。**空白自定义配置不自带网页服务**，请先按[安装指南](docs/INSTALL_UPGRADE.md)初始化。命令行需要 pnpm 和 Node.js ≥ 22.18.0。已测 Windows / DSH 0.2.1-rc.2，见[支持范围](docs/SUPPORT_MATRIX.md)。
 
