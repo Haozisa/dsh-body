@@ -8,7 +8,7 @@
 
 ## 从 alpha.32 升级
 
-若遇到 `ctx.tools.schemas is not a function`，或在 DSH `0.3.0+` / `0.4.0-rc.1` 下性格页与人设预览提示登录校验不可用，请在原来的 DSH 配置中更新至 `alpha.35` 主包并重启同一配置。不要删除小窝和存档。0.3.0 / 0.4.0 请尽量使用符合宿主要求的 Node（官方 `engines` 要求 `^24.22.3 || >=26.13.1`）。
+若遇到 `ctx.tools.schemas is not a function`，或在 DSH `0.3.0+` / `0.4.0-rc.1` 下性格页与人设预览提示登录校验不可用，请在原来的 DSH 配置中更新至 `alpha.36` 主包并重启同一配置。不要删除小窝和存档。0.3.0 / 0.4.0 请尽量使用符合宿主要求的 Node（官方 `engines` 要求 `^24.22.3 || >=26.13.1`）。
 
 ## 首次安装
 
@@ -18,7 +18,7 @@
 4. 通过 DSH 插件管理器安装本地 TGZ，或在下载目录运行（将 `web` 换成实际的网页配置名）：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.35.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
 ```
 
 5. 按 DSH 提示重新启动该 profile。打开「设置 → Body设置」，填写名字、称呼，保存。身体页面在左侧「Body」。
@@ -38,7 +38,7 @@ dsh body-try --from-default-profile web
 **此命令会重建指定配置，不要用于已有配置。** 确认网页能打开后停止该测试实例，在下载目录安装，再正常启动：
 
 ```text
-dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.35.tgz --ignore-scripts
+dsh plugin --profile body-try add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
 dsh body-try
 ```
 
@@ -49,7 +49,7 @@ dsh body-try
 只安装需要的包，配置名与主包一致。先备份，确认对应第三方插件能独立运行。以下两条命令任选所需：
 
 ```text
-dsh plugin --profile web add ./dsh-body-world-compat-0.1.0-alpha.1.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-world-compat-0.1.0-alpha.2.tgz --ignore-scripts
 dsh plugin --profile web add ./dsh-body-qq-bridge-compat-0.2.0-alpha.2.tgz --ignore-scripts
 ```
 

@@ -2,12 +2,14 @@
 
 默认不安装、不启用。适用于已经主要使用 dsh-world 的用户；Body 负责身体玩法、工具和可追溯的成长补充，世界继续负责生活、通信、基础人设和“我”文件。
 
-源码核对及隔离验收目标：dsh-world 0.8.10，源码提交 `4be0c3715fd6839ea2d55c3e602f1c3a1ae512e2`。原址：https://github.com/chenkezhen480/dsh-world 。适配依赖该版本的 `dshWorldProfile.rooms` 作用域协议、默认世界目录及生活状态格式；其他版本须重新核验。
+alpha.2 同时识别 DSH 旧版工作区目录与 Workspace v3 默认环境主目录。若目录无法核实，等待原世界就绪，不按名称猜测。已对照 dsh-world 0.9.9 的核心模块进行隔离验证。
+
+旧版适配基线：dsh-world 0.8.10，源码提交 `4be0c3715fd6839ea2d55c3e602f1c3a1ae512e2`。原址：https://github.com/chenkezhen480/dsh-world 。适配依赖该版本的 `dshWorldProfile.rooms` 作用域协议、默认世界目录及生活状态格式；其他版本须重新核验。
 
 ## 使用
 
 1. 单独安装 `dsh-body-world-compat` 发行包，在 DSH 插件中启用它。包的初始插件条目也为停用。
-2. 打开「Body设置 → dsh-world兼容」，选择本 DSH 已加载的世界标识，再开启兼容。
+2. 打开「Body设置 → 插件联动 → dsh-world兼容」，选择本 DSH 已加载的世界标识，再开启兼容。
 3. 正常在世界控制台启动原世界。Body不会代为启动世界，不会额外创建家会话或发送消息。
 
 开启兼容后，Body内置小窝和旧版外部房间入口均停用；原有资料保留。关闭兼容不自动恢复后台自主生活，需要用户重新选择。

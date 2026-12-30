@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     var React = e('react')
     var UIProfile={displayName:'大肥鱼',ownerName:'主人',features:{}},UIState={};
     function uiText(value){return typeof value==='string'?value.replaceAll('__BODY_NAME__',UIProfile.displayName||'大肥鱼').replaceAll('__BODY_OWNER__',UIProfile.ownerName||'主人'):value}
-    function el(type,props){var args=Array.prototype.slice.call(arguments,2).map(function(v){return typeof v==='string'?uiText(v):v});if(props){props=Object.assign({},props);['title','placeholder','alt','aria-label'].forEach(function(k){if(typeof props[k]==='string')props[k]=uiText(props[k])});if(type==='img'&&typeof props.src==='string'&&props.src.includes('/body/portrait/'))props.src+=(props.src.includes('?')?'&':'?')+'publicAsset='+(UIProfile.assetRevision||'base')}if(type==='div'&&props&&props.className==='xi-rpg-top'&&UIProfile.effectiveFeatures&&UIProfile.effectiveFeatures.body===false){var v=UIState.vitals||{};args[0]=React.createElement('section',{className:'xi-acg-card',style:{padding:16}},React.createElement('h3',null,'日常状态'),React.createElement('p',null,UIProfile.displayName+' · 精力 '+Math.round(v.energy||0)+' · 疲劳 '+Math.round(v.fatigue||0)+' · 饥饿 '+Math.round(v.hunger||0)),React.createElement('small',null,'身体玩法暂停，原有状态与经历保留。'))}return React.createElement.apply(React,[type,props].concat(args))}
+    function el(type,props){if(type==="button"&&!(props&&props.type))props=Object.assign({type:"button"},props);var args=Array.prototype.slice.call(arguments,2).map(function(v){return typeof v==='string'?uiText(v):v});if(props){props=Object.assign({},props);['title','placeholder','alt','aria-label'].forEach(function(k){if(typeof props[k]==='string')props[k]=uiText(props[k])});if(type==='img'&&typeof props.src==='string'&&props.src.includes('/body/portrait/'))props.src+=(props.src.includes('?')?'&':'?')+'publicAsset='+(UIProfile.assetRevision||'base')}if(type==='div'&&props&&props.className==='xi-rpg-top'&&UIProfile.effectiveFeatures&&UIProfile.effectiveFeatures.body===false){var v=UIState.vitals||{};args[0]=React.createElement('section',{className:'xi-acg-card',style:{padding:16}},React.createElement('h3',null,'日常状态'),React.createElement('p',null,UIProfile.displayName+' · 精力 '+Math.round(v.energy||0)+' · 疲劳 '+Math.round(v.fatigue||0)+' · 饥饿 '+Math.round(v.hunger||0)),React.createElement('small',null,'身体玩法暂停，原有状态与经历保留。'))}return React.createElement.apply(React,[type,props].concat(args))}
     var THEME_HUD_SKINS = {
       mesugaki: {
         brand: '🎮 __BODY_NAME__ · 雌小鬼挑衅',
@@ -3199,6 +3199,10 @@ window.__ModuleLoader__.load({
       var pendingActions=React.useRef({})
       var retryIds=React.useRef({})
       var shopOpen = React.useState(false)
+      var shopBusy = React.useState(false)
+      var shopLock = React.useRef(false)
+      var confirmedVisit = React.useRef(null)
+      var preferenceQueue = React.useRef(Promise.resolve())
       var shopTab = React.useState('all')
       var shopMode = React.useState('solo') // 'solo' | 'together'
       var shopVisitId = React.useState('')
@@ -3279,7 +3283,8 @@ window.__ModuleLoader__.load({
 
       function animClose(fn) {
         var m = document.querySelector('.xi-modal-mask')
-        if (!m || m.classList.contains('out')) { fn(); return }
+        if (!m) { fn(); return }
+        if (m.classList.contains('out')) return
         m.classList.add('out')
         setTimeout(fn, 240)
       }
@@ -3753,19 +3758,32 @@ window.__ModuleLoader__.load({
 
       async function openShopVisit(mode) {
         var m = mode === 'together' ? 'together' : 'solo'
-        var vid = newClientId('visit-' + m)
-        shopMode[1](m)
-        shopVisitId[1](vid)
-        await bodyAction('shop/visit', { action: 'open', mode: m, visitId: vid })
+        if (shopLock.current || confirmedVisit.current?.mode === m) return
+        shopLock.current = true
+        shopBusy[1](true)
+        try {
+          var old = confirmedVisit.current
+          var vid = newClientId('visit-' + m)
+          var result = await bodyAction('shop/visit', { action: 'open', mode: m, visitId: vid })
+          if (!result || result.visit?.visitId !== vid) return
+          confirmedVisit.current = { mode: m, visitId: vid }
+          shopMode[1](m)
+          shopVisitId[1](vid)
+          if (old) await bodyAction('shop/visit', { action: 'cancel', visitId: old.visitId })
+          return true
+        } finally {
+          shopLock.current = false
+          shopBusy[1](false)
+        }
       }
 
       async function closeShopModal() {
-        var curVid = shopVisitId[0]
+        if (shopLock.current) return
+        var old = confirmedVisit.current
+        confirmedVisit.current = null
         shopOpen[1](false)
         shopVisitId[1]('')
-        if (curVid) {
-          await bodyAction('shop/visit', { action: 'cancel', visitId: curVid })
-        }
+        if (old) await bodyAction('shop/visit', { action: 'cancel', visitId: old.visitId })
       }
 
       function clearDraft(instanceId) {
@@ -3870,20 +3888,46 @@ window.__ModuleLoader__.load({
       var d = s.data
       var activeTab = tabState[0];var publicFeatures=d&&d.publicProfile&&d.publicProfile.effectiveFeatures||{};var publicRoomOn=Boolean(d&&d.publicProfile&&((d.publicProfile.room&&d.publicProfile.room.enabled)||(d.publicProfile.world&&d.publicProfile.world.enabled)));var publicLocalOn=Boolean(d&&d.publicProfile&&d.publicProfile.local&&(d.publicProfile.local.life||d.publicProfile.local.experiences));function tabVisible(tb){if(tb.id==='body_equip')return publicFeatures.body!==false;if(tb.id==='public_room')return publicRoomOn;if(tb.id==='personality')return publicFeatures.growth!==false;if(tb.id==='growth_room')return publicFeatures.room!==false||publicLocalOn;if(tb.id==='remote')return publicFeatures.toys!==false&&publicFeatures.body!==false;if(tb.id==='growth_pref')return publicFeatures.stickers!==false;if(tb.id==='stats_diag')return publicFeatures.diagnostics===true;return true}if(!tabVisible({id:activeTab==='overview'?'body_equip':activeTab})){activeTab=publicFeatures.body!==false?'body_equip':publicRoomOn?'public_room':publicLocalOn?'growth_room':'records'}
 
-      async function bodyAction(route, input) {
-        var key=(route==='toys/local'?route+':'+input.action:route)+':'+(input.id||input.positionId||input.kinkId||input.zoneId||input.activity||input.action||(input.intimacyTendency!==undefined?'lewd':'')||'')+':'+(input.mode||input.visitId||'')+':'+(input.text||'');if(pendingActions.current[key])return;pendingActions.current[key]=true;
+      function bodyAction(route, input) {
+        // Preserve the last edit even when several changes arrive before a response.
+        if (route === 'preferences') {
+          preferenceQueue.current = preferenceQueue.current.then(function () { return sendAction(route,input) })
+          return preferenceQueue.current
+        }
+        return sendAction(route,input)
+      }
+
+      async function sendAction(route,input) {
+        var shopWrite = route==='shop/buy'||route==='shop/use'||route==='items/reveal'
+        if (shopWrite && shopLock.current) return
+        if (route==='shop/buy' && (!confirmedVisit.current || confirmedVisit.current.visitId !== input.visitId || confirmedVisit.current.mode !== input.mode)) return
+        // A lost purchase response can be retried after reopening the shop.
+        // The server deduplicates by transaction, item and mode, not visit.
+        var key=JSON.stringify([route,input.id||input.catalogId||input.positionId||input.kinkId||input.zoneId||input.activity,input.action,input.mode,route==='shop/buy'?null:input.visitId,input.method,input.text,route==='events/undo'?input.eventId:undefined])
+        if(pendingActions.current[key])return
+        pendingActions.current[key]=true
+        if(shopWrite){shopLock.current=true;shopBusy[1](true)}
+        try {
         if(route==='shop/buy'||route==='shop/use'){retryIds.current[key]=retryIds.current[key]||(window.crypto?.randomUUID?window.crypto.randomUUID():Date.now()+'-'+Math.random());input=Object.assign({},input,{transactionId:retryIds.current[key]})}
         if(route==='room-interact'){retryIds.current[key]=retryIds.current[key]||(window.crypto?.randomUUID?window.crypto.randomUUID():Date.now()+'-'+Math.random());input=Object.assign({},input,{interactionId:retryIds.current[key]})}
-        try {
           actionError[1]('')
           actionNotice[1]('')
           var r = await fetch('/body/' + route, {
+            signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(input),
           })
           var j = await r.json()
-          if (!r.ok || !j.ok) {throw new Error(j.error || '操作失败')}
+          var received = true
+          if (!r.ok || !j.ok) {
+            if (route==='shop/buy' && ['SHOP_VISIT_NOT_FOUND','SHOP_VISIT_CANCELLED'].includes(j.code)) {
+              confirmedVisit.current = null
+              shopVisitId[1]('')
+              throw new Error('商店会话已失效，请重新选择购买模式。')
+            }
+            throw new Error(j.error || '操作失败')
+          }
           delete retryIds.current[key]
           if (j.qqInteraction || j.roomInteraction) {
             var q = j.qqInteraction || {}
@@ -3901,8 +3945,12 @@ window.__ModuleLoader__.load({
           else s.refresh()
           return j
         } catch (err) {
-          actionError[1](String(err && err.message ? err.message : err))
-        }finally{delete pendingActions.current[key]}
+          var uncertain = !received && (route==='shop/buy'||route==='shop/use')
+          actionError[1](uncertain ? '没有收到交易结果。请先核对余额和背包；在当前页面按原模式重试同一商品会沿用原交易号。' : String(err && err.message ? err.message : err))
+        } finally {
+          delete pendingActions.current[key]
+          if(shopWrite){shopLock.current=false;shopBusy[1](false)}
+        }
       }
 
       async function clearOral(action) {
@@ -5513,12 +5561,12 @@ window.__ModuleLoader__.load({
                         el('button', {
                           type: 'button',
                           onClick: async function () {
-                            await bodyAction('settings', {
+                            var saved = await bodyAction('settings', {
                               qqReviewMode: rv.qqReviewMode,
                               qqScanIntervalMin: Number(rv.qqScanIntervalMin) || 10,
                               qqAfterglowBlockMin: Number(rv.qqAfterglowBlockMin) || 0,
                             })
-                            reviewDraft[1](null)
+                            if (saved && saved.ok) reviewDraft[1](null)
                           },
                           style: { padding: '4px 12px', borderRadius: 9, border: '1px solid #3dbf8a', background: 'rgba(61,191,138,.18)', color: 'var(--xc23)', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' },
                         }, '保存自动审核设置'),
@@ -5615,7 +5663,7 @@ window.__ModuleLoader__.load({
             }
             return it.category === curCat
           })
-          var activeItem = selectedShopItem[0] ? (shopList.find(function (x) { return x.id === selectedShopItem[0].id }) || filtered[0] || null) : (filtered[0] || null)
+          var activeItem = selectedShopItem[0] ? (filtered.find(function (x) { return x.id === selectedShopItem[0].id }) || filtered[0] || null) : (filtered[0] || null)
           var activeOwned = activeItem && activeItem.kind === 'unlock' && unlockedList.indexOf(activeItem.id) >= 0
           var activeQty = activeItem && activeItem.kind === 'consumable' ? Number(inv[activeItem.id] || 0) : 0
           var activeVis = activeItem ? itemsVis[activeItem.id] : null
@@ -5630,6 +5678,7 @@ window.__ModuleLoader__.load({
           )
           var cats = [
             { id: 'all', label: '全部' },
+            { id: '泌乳用品', label: '泌乳用品' },
             { id: '进阶玩具', label: '进阶玩具' },
             { id: '催情道具', label: '催情道具' },
             { id: '恢复道具', label: '恢复道具' },
@@ -5639,7 +5688,7 @@ window.__ModuleLoader__.load({
           return el('div', {
             className: 'xi-modal-mask',
             style: { padding: '104px 18px 18px', alignItems: 'flex-start', overflowY: 'auto', zIndex: 2000 },
-            onClick: function () { animClose(closeShopModal) },
+            onClick: function () { if (!shopLock.current) closeShopModal() },
           },
             el('div', {
               className: 'xi-modal-box',
@@ -5653,8 +5702,9 @@ window.__ModuleLoader__.load({
                   el('div', { style: { display: 'inline-flex', gap: 4, padding: 3, borderRadius: 99, background: 'var(--xc7)', border: '1px solid var(--xc30)' } },
                     el('button', {
                       type: 'button',
-                      onClick: function () {
-                        openShopVisit('solo')
+                      disabled: shopBusy[0],
+                      onClick: async function () {
+                        if (!await openShopVisit('solo')) return
                         shopkeeperLine[1]('切到【独自悄悄买】啦～嘿嘿，背着__BODY_NAME__偷买违禁品是吧？放心，先锁进你的秘密暗格，老娘替你守口如瓶♪')
                       },
                       style: {
@@ -5665,8 +5715,9 @@ window.__ModuleLoader__.load({
                     }, '🕶️ 独自购买（保密）'),
                     el('button', {
                       type: 'button',
-                      onClick: function () {
-                        openShopVisit('together')
+                      disabled: shopBusy[0],
+                      onClick: async function () {
+                        if (!await openShopVisit('together')) return
                         shopkeeperLine[1]('切到【带__BODY_NAME__一起逛】啦～哟，胆子挺肥嘛，当着她面挑这些好东西，买完我可就同步记进时光本里让她瞧见咯♪')
                       },
                       style: {
@@ -5676,9 +5727,11 @@ window.__ModuleLoader__.load({
                       },
                     }, '🫶 带__BODY_NAME__一起逛'))),
                 el('button', {
-                  type: 'button', onClick: function () { animClose(closeShopModal) },
+                  type: 'button', disabled: shopBusy[0], onClick: function () { if (!shopLock.current) closeShopModal() },
                   style: { padding: '4px 11px', borderRadius: 9, border: '1px solid var(--xc39)', background: 'transparent', color: 'var(--xc4)', cursor: 'pointer', fontSize: 12 },
                 }, '关闭 ×')),
+              actionError[0] ? el('div',{role:'alert',style:{padding:'8px 18px',background:'#581e30',color:'#fff'}},actionError[0]) : null,
+              shopBusy[0] ? el('div',{role:'status',style:{padding:'6px 18px'}},'正在处理…') : null,
               el('div', {
                 style: {
                   flexShrink: 0, padding: '6px 18px', fontSize: 11.5,
@@ -5765,7 +5818,7 @@ window.__ModuleLoader__.load({
                       var on = curCat === c.id
                       return el('button', {
                         key: c.id, type: 'button',
-                        onClick: function () { shopTab[1](c.id) },
+                        onClick: function () { selectedShopItem[1](null); shopTab[1](c.id) },
                         style: {
                           padding: '5px 12px', borderRadius: 99, fontSize: 12, fontWeight: 700, cursor: 'pointer',
                           border: '1px solid ' + (on ? '#ff6b9d' : 'rgba(255,210,170,.28)'),
@@ -5823,14 +5876,15 @@ window.__ModuleLoader__.load({
                     el('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
                       el('button', {
                         type: 'button',
-                        disabled: activeOwned,
+                        disabled: activeOwned || shopBusy[0] || !shopVisitId[0],
                         onClick: async function () {
                           if (activeOwned) return
                           if ((wallet.balance || 0) < activeItem.price) {
                             shopkeeperLine[1]('啧，穷鬼客官还差 ' + (activeItem.price - (wallet.balance || 0)) + ' 张鲸元券呢！老娘这儿可不赊账，快滚回去多陪__BODY_NAME__聊聊天挣点券再来～')
                             return
                           }
-                          var result=await bodyAction('shop/buy', { id: activeItem.id, mode: curShopMode, visitId: shopVisitId[0] || undefined });if(!result||!result.ok){shopkeeperLine[1]('购买未完成，请查看错误提示后重试。');return}
+                          var result=await bodyAction('shop/buy', { id: activeItem.id, mode: curShopMode, visitId: shopVisitId[0] || undefined });if(!result||!result.ok){shopkeeperLine[1]('请查看上方的交易提示。');return}
+                          if(result.duplicate){shopkeeperLine[1]('上次购买已经成功，这次没有重复扣券。');return}
                           shopkeeperLine[1](curShopMode === 'together'
                             ? '承惠承惠！「' + activeItem.name + '」已经当面打包交给你们啦——瞧__BODY_NAME__那表情，今晚你俩怕是又要折腾到后半夜咯♪'
                             : '成交！「' + activeItem.name + '」已经悄悄塞进你的秘密暗格啦，__BODY_NAME__现在还蒙在鼓里呢，打算什么时候拿出来吓她一跳呀？嘿嘿～')
@@ -5844,12 +5898,13 @@ window.__ModuleLoader__.load({
                       }, activeOwned ? '已永久解锁' : (curShopMode === 'together' ? (activeItem.kind === 'gift' ? '🎁 一起买并送给__BODY_NAME__' : '🫶 一起买下') : '🕶️ 独自购买（保密）')),
                       activeCanReveal ? el('button', {
                         type: 'button',
-                        onClick: function () {
-                          bodyAction('items/reveal', {
+                        disabled: shopBusy[0],
+                        onClick: async function () {
+                          if (!await bodyAction('items/reveal', {
                             catalogId: activeItem.id,
                             instanceId: activeVis ? activeVis.instanceId : undefined,
                             eventId: newClientId('reveal'),
-                          })
+                          })) return
                           shopkeeperLine[1]('哟，终于舍得把私藏的「' + activeItem.name + '」亮出来给__BODY_NAME__看啦？放心，暗格里剩下的宝贝老娘继续替你藏得死死的～')
                         },
                         style: {
@@ -5859,8 +5914,10 @@ window.__ModuleLoader__.load({
                       }, '🎁 拿出这一件展示给__BODY_NAME__') : null,
                       activeItem.kind === 'consumable' && activeQty > 0 ? el('button', {
                         type: 'button',
+                        disabled: shopBusy[0],
                         onClick: async function () {
-                          var result=await bodyAction('shop/use', { id: activeItem.id });if(!result||!result.ok){shopkeeperLine[1]('这次没有用上，请查看错误提示后重试。');return}
+                          var result=await bodyAction('shop/use', { id: activeItem.id });if(!result||!result.ok){shopkeeperLine[1]('请查看上方的交易提示。');return}
+                          if(result.duplicate){shopkeeperLine[1]('上次已使用成功，这次没有重复消耗。');return}
                           shopkeeperLine[1]('「' + activeItem.name + '」已经给__BODY_NAME__用上啦！快回去瞧瞧她的脸色和呼吸变化——玩得开心点，别忘了下次再来照顾生意哦♪')
                         },
                         style: {

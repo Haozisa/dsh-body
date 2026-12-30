@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { apply } from '../lib/index.js'
 
-function createFixture(t, { mockSessions = [] } = {}) {
+function createFixture(t, { mockSessions = [], registry } = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'body-session-bind-'))
   t.after(() => fs.rmSync(home, { recursive: true, force: true }))
   const routes = new Map()
@@ -18,6 +18,7 @@ function createFixture(t, { mockSessions = [] } = {}) {
     get(name) {
       if (name === 'sessionController') return { async list() { return mockSessions } }
       if (name === 'workspaceRegistry') {
+        if (registry) return registry
         return {
           list: () => [{ id: 'ws-1', title: '日常聊天工作区', path: path.join(home, 'ws1'), sessionIds: mockSessions.map((x) => x.sessionId) }],
           archivedSessionIds: [],
@@ -159,4 +160,15 @@ test('进阶预设绑定拒绝全局 standard，允许自定义预设；导出�
   assert.equal(exported.format, 'dsh-body-save')
   assert.deepEqual(exported.settings.bindings.sessions, [])
   assert.deepEqual(exported.settings.bindings.presets, ['my-custom-companion'])
+})
+
+test('无标题 v3 工作区使用主目录名，失效环境不影响后续会话',async t=>{
+ const registry={
+  list:()=>['missing','main'].map(id=>({id,defaultEnvironmentId:id,sessionIds:[id]})),
+  environments:{mainDirectory(id){if(id==='missing')throw Error('missing');return path.resolve('test-room')}}
+ }
+ const f=createFixture(t,{registry,mockSessions:['main','missing'].map(sessionId=>({sessionId,agentPreset:'standard'}))})
+ const {sessions}=await f.get('/body/public/sessions')
+ assert.equal(sessions.find(x=>x.sessionId==='main').workspaceTitle,'test-room')
+ assert.equal(sessions.find(x=>x.sessionId==='missing').workspaceTitle,'missing')
 })

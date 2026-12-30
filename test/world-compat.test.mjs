@@ -20,3 +20,22 @@ test('迁移保留世界配置但暂停兼容，旧版存档不自动接入世�
 test('符号链接日记不能越界读取；其他世界和其他家不取得Body权限',async t=>{const f=fixture(t);await f.post('/body/public/settings',{world:{enabled:true,worldId:'demo'}});assert.equal(f.adapter.authorize({agent:{session:{...f.session,id:'other-home'}}}),false);assert.equal(f.adapter.authorize({agent:{session:{...f.session,header:{agentPreset:'standard',cwd:f.home}}}}),false);fs.renameSync(f.world+'/diary',f.world+'/diary-original');fs.symlinkSync(f.home,f.world+'/diary','junction');assert.throws(()=>f.adapter.sources(),/LINK_REFUSED/)});
 test('群聊后插入世界记忆、时钟或渠道上下文，仍不能获得Body私人数据',async t=>{const f=fixture(t);await f.post('/body/public/settings',{world:{enabled:true,worldId:'demo',ownerQQ:'12345678'},features:{qq:true}});f.events.push({type:'user/message',data:{source:{kind:'user',identity:{channel:'qq',speakerId:'qq:12345678',conversationId:'999999',conversationType:'group'}}}});for(const kind of ['dsh-world-history','dsh-world-channel-context','time-context'])f.events.push({type:'user/message',data:{source:{kind}}});assert.equal(f.adapter.authorize(f.context),false);await assert.rejects(()=>f.tools.get('body_status').execute({},f.context),/PRIVATE_SCOPE/)});
 test('成长仍引用的旧日记超出最近7篇后继续可核验',async t=>{const f=fixture(t);fs.renameSync(f.world+'/diary/2026-12-13.md',f.world+'/diary/2026-12-01.md');await f.post('/body/public/settings',{world:{enabled:true,worldId:'demo'}});const first=f.adapter.sources()[0];for(let day=2;day<=12;day++)fs.writeFileSync(f.world+'/diary/2026-12-'+String(day).padStart(2,'0')+'.md','较新的日记');assert.ok(!f.adapter.sources().some(r=>r.id===first.id));const anchored=createWorldAdapter({body:{...f.body,externalSourceIds:()=>[first.id]},service:name=>f.services[name]});assert.ok(anchored.sources().some(r=>r.id===first.id));anchored.close()});
+
+test('Workspace v3 按默认环境匹配原家，跳过失效目录与同名工作区',async t=>{
+ const f=fixture(t),registry=f.services.workspaceRegistry
+ registry.list=()=>['broken','wrong','home'].map(id=>({id,title:'同名世界',defaultEnvironmentId:id,sessionIds:['world-home']}))
+ registry.environments={mainDirectory(id){
+  if(id==='broken')throw Error('environment missing')
+  return id==='home'?f.room:f.world
+ }}
+ const result=await f.post('/body/public/settings',{world:{enabled:true,worldId:'demo'}})
+ assert.equal(result.profile.roomHome.workspaceId,'home')
+ assert.equal(result.profile.roomHome.sessionId,'world-home')
+ assert.equal(f.adapter.authorize(f.context),true)
+ registry.environments.mainDirectory=()=>f.world
+ assert.equal(f.adapter.home().status,'unavailable')
+ delete registry.environments
+ assert.equal(f.adapter.home().status,'unavailable')
+ f.setRunning(false)
+ assert.equal(f.adapter.authorize(f.context),false)
+})

@@ -3,6 +3,17 @@ const hash=value=>createHash('sha256').update(value).digest('hex').slice(0,24);
 const key=file=>{const resolved=fs.realpathSync(file);return process.platform==='win32'?resolved.toLowerCase():resolved};
 const causal=e=>e.type==='user/message'&&['user','dsh-world-life'].includes(e.data?.source?.kind);
 const latestInput=session=>{let to=Number(session.seq)||0;if(!to)return session.snapshotEvents?.().filter(causal).at(-1)?.data?.source;for(;to>0;to=Math.max(0,to-256)){const found=session.snapshotEvents?.(Math.max(0,to-256),to).filter(causal).at(-1);if(found)return found.data.source}return null};
+// DSH 0.2/0.3 registry entries and controller views have path; v3 uses the default environment.
+function workspaceDirectory(registry,workspace){
+ try{
+  const direct=workspace?.path;
+  if(typeof direct==='string'&&direct)return direct;
+  const id=workspace?.defaultEnvironmentId;
+  if(id==null)return '';
+  const dir=registry?.environments?.mainDirectory?.(id);
+  return typeof dir==='string'?dir:'';
+ }catch{return ''}
+}
 export function createWorldAdapter({body,service,now=Date.now}){
  let closed=false,lastCall=null,captured=0,lastCaptureError=null;const settings=()=>body.settings().world;
  function registration(){
@@ -30,7 +41,11 @@ export function createWorldAdapter({body,service,now=Date.now}){
  function candidate(agent){try{const room=service('dshWorldProfile')?.rooms?.get(settings().worldId);return room?.path&&agent?.session?.header?.cwd&&key(room.path)===key(agent.session.header.cwd)}catch{return false}}
  function home(){
   const reg=registration();if(!reg)return {status:'unavailable',error:settings().enabled?'未发现匹配的 dsh-world 世界，请安装适配包并检查世界标识':'dsh-world兼容未启用'};
-  const current=life(reg),workspace=service('workspaceRegistry')?.list?.().find(w=>{try{return key(w.path)===key(reg.room)}catch{return false}});
+  const current=life(reg),registry=service('workspaceRegistry');
+  const workspace=registry?.list?.().find(w=>{
+   const dir=workspaceDirectory(registry,w);
+   try{return Boolean(w.id&&dir&&key(dir)===key(reg.room))}catch{return false}
+  });
   if(!current.homeSessionId||!workspace)return {status:'unavailable',external:true,error:'等待 dsh-world 准备原有工作区和家会话'};
   return {status:'ready',external:true,provider:'dsh-world',workspaceId:workspace.id,sessionId:current.homeSessionId,workspaceTitle:workspace.title,sessionTitle:'dsh-world 原有家会话',title:workspace.title,reused:true};
  }

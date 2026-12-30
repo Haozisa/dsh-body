@@ -53,3 +53,79 @@ test('关闭记忆联动后不会访问同进程的其他记忆核心，原生�
  const result=JSON.parse(await f.tools.get('body_growth_context').execute({},context));assert.ok(result.availableEvidence.some(e=>e.role==='owner'));assert.equal(result.memoryError,null);
  }finally{if(prior)globalThis[key]=prior;else delete globalThis[key]}
 });
+
+// Drive the same shipped handlers as the panel, with real isolated Body routes.
+function shopPanel(t) {
+  const f=fixture(t), state=loadState(f.F)
+  state.wallet={balance:10000,earnedTotal:10000,spentTotal:0}
+  saveState(f.F,state)
+  const source=fs.readFileSync(new URL('../lib/client.bundle.js',import.meta.url),'utf8')
+  const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to,source.indexOf(from)))
+  const slot=()=>{const pair=[null,v=>pair[0]=v];return pair}
+  const calls=[], context={window:globalThis,s:{applyState(){}},shopMode:slot(),shopVisitId:slot(),
+    shopOpen:slot(),shopBusy:slot(),actionNotice:slot(),actionError:slot(),
+    confirmedVisit:{current:null},shopLock:{current:false},preferenceQueue:{current:Promise.resolve()},
+    pendingActions:{current:{}},retryIds:{current:{}},
+    fetch:async(path,options)=>{
+      const input=JSON.parse(options.body)
+      calls.push({path,input})
+      return Response.json(await f.post(path,input))
+    }}
+  const handlers=Function(...Object.keys(context),
+    section('function newClientId(','function clearDraft(')+
+    section('function bodyAction(','async function clearOral(')+
+    ';return {openShopVisit,closeShopModal,bodyAction}')(...Object.values(context))
+  return {...context,...handlers,f,calls}
+}
+test('商店并发开店只确认一个会话，连点购买只扣一次，关闭成功',async t=>{
+  const h=shopPanel(t)
+  await Promise.all([h.openShopVisit('solo'),h.openShopVisit('solo')])
+  assert.equal(h.calls.length,1)
+  assert.equal(h.shopVisitId[0],h.calls[0].input.visitId)
+  const item=(await h.f.get('/body/state.json')).shopCatalog.find(x=>x.kind==='consumable')
+  const buy=()=>h.bodyAction('shop/buy',{id:item.id,mode:'solo',visitId:h.shopVisitId[0]})
+  await Promise.all([buy(),buy()])
+  assert.equal(h.calls.length,2)
+  assert.equal(loadState(h.f.F).wallet.balance,10000-item.price)
+  await h.closeShopModal()
+  assert.equal(h.actionError[0],'')
+  assert.equal(h.confirmedVisit.current,null)
+})
+test('无效会话不扣款，重新选择同一模式可恢复',async t=>{
+  const h=shopPanel(t)
+  await h.openShopVisit('solo')
+  const visitId=h.shopVisitId[0]
+  await h.f.post('/body/shop/visit',{action:'cancel',visitId})
+  await h.bodyAction('shop/buy',{id:'milk_tea',mode:'solo',visitId})
+  assert.match(h.actionError[0],/失效/)
+  assert.equal(loadState(h.f.F).wallet.balance,10000)
+  assert.ok(await h.openShopVisit('solo'))
+  assert.notEqual(h.shopVisitId[0],visitId)
+})
+test('连续修改偏好按顺序提交，不丢失最后一次选择',async t=>{
+  const h=shopPanel(t)
+  const result=await Promise.all([12,32,46].map(intimacyTendency=>h.bodyAction('preferences',{intimacyTendency})))
+  assert.ok(result.every(x=>x?.ok))
+  assert.deepEqual(h.calls.map(x=>x.input.intimacyTendency),[12,32,46])
+})
+test('购买已入账但回执超时，关店重开后重试不能二次扣款',async t=>{
+  const h=shopPanel(t)
+  await h.openShopVisit('solo')
+  const buy=()=>h.bodyAction('shop/buy',{id:'milk_tea',mode:'solo',visitId:h.shopVisitId[0]})
+  const post=h.f.post
+  h.f.post=async(...args)=>{
+    const result=await post(...args)
+    h.f.post=post
+    assert.ok(result.ok)
+    throw new DOMException('丢失回执','TimeoutError')
+  }
+  await buy()
+  assert.equal(loadState(h.f.F).wallet.balance,9910)
+  await h.closeShopModal()
+  await h.openShopVisit('solo')
+  const retry=await buy()
+  assert.equal(loadState(h.f.F).wallet.balance,9910)
+  assert.ok(retry.duplicate)
+  await buy()
+  assert.equal(loadState(h.f.F).wallet.balance,9820)
+})

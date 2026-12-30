@@ -28,7 +28,7 @@ GET /body/public/qq-help提供两项选择、外置教程和含当前角色资�
 
 日记以内容版本编号引用，为模型主观表达。Body不写世界SQLite、人设、日记、配置或调度，也不把工具活动日志猜成身体结算。迁移保存选项，但恢复后world.enabled=false，目标机器须重新绑定。
 
-源码与发行目标：dsh-world 0.8.10，4be0c3715fd6839ea2d55c3e602f1c3a1ae512e2；原址https://github.com/chenkezhen480/dsh-world 。详细限制见可选包README。
+联动包 0.1.0-alpha.2：兼容旧 path 与 Workspace v3 默认环境目录，对照 dsh-world-core 0.9.9 验证。旧版基线：dsh-world 0.8.10，4be0c3715fd6839ea2d55c3e602f1c3a1ae512e2；原址https://github.com/chenkezhen480/dsh-world 。详细限制见可选包README。
 
 # Body 联动协议
 

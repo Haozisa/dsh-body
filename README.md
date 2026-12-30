@@ -50,7 +50,7 @@
 3. **安装**：在 DSH 网页插件管理器选择「安装本地 TGZ」，重启同一配置。也可以命令行安装：
 
    ```text
-   dsh plugin --profile web add ./dsh-body-0.2.0-alpha.35.tgz --ignore-scripts
+   dsh plugin --profile web add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
    ```
 
 4. **首次设置**：左侧打开「Body」，进入「设置 → Body设置」，确认角色名称、人设负责人和模型，再试一次手动日常。
@@ -58,9 +58,11 @@
 | 安装包 | 用途 |
 | --- | --- |
 | `dsh-body-*.tgz` | ✅ 必装主插件 |
-| `dsh-body-world-compat-*.tgz` | 选装，适配 dsh-world 0.8.10 |
+| `dsh-body-world-compat-*.tgz` | 选装，alpha.2 兼容旧工作区及 Workspace v3（0.8.10 / 0.9.9） |
 | `dsh-body-qq-bridge-compat-*.tgz` | 选装，面向已有 QQ-bridge 的用户 |
 | `SHA256SUMS` | 安装包校验清单 |
+
+**alpha.36 · 商店与按钮交互修复**：解决快速切换模式后的会话错误、分类选中错位和连续修改偏好丢失。
 
 **alpha.35 · DSH 0.3.0 / 0.4.0 适配与纯净食材大升级**：全面适配 DSH `0.3.0-rc.4 / rc.5` 与最新 `0.4.0-rc.1`（修复 DSH 0.3+ 鉴权下性格页与人设预览 503，修复暗色主题小窝配置对比度）；新增失联发酵独立开关、可选多日关机离线补齐（默认关闭）、事件原时间防复读、紧凑工具档位（`body_more`）、核心人格 `v0 → vN` 逐句演进对比视图、只读外部线索入口 `/body/external-signal` 与被动模式外部记忆核验保活。
 
@@ -144,10 +146,10 @@ QQ凭据由原插件管理，不进入Body迁移包；恢复后外置QQ联动暂
 
 ## 安装与隔离
 
-在 GitHub 的 **Releases** 中下载主包 `dsh-body-0.2.0-alpha.35.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
+在 GitHub 的 **Releases** 中下载主包 `dsh-body-0.2.0-alpha.36.tgz`，无需解压。使用 DSH 网页版的插件管理器安装本地 TGZ，或在下载目录执行：
 
 ```text
-dsh plugin --profile web add ./dsh-body-0.2.0-alpha.35.tgz --ignore-scripts
+dsh plugin --profile web add ./dsh-body-0.2.0-alpha.36.tgz --ignore-scripts
 ```
 
 重启同一个 DSH 配置后，在左侧打开「Body」。示例适用于 DSH 自带的 `web` 配置；已有用户应先备份，按实际使用的网页配置名替换。**空白自定义配置不自带网页服务**，请先按[安装指南](docs/INSTALL_UPGRADE.md)初始化。命令行需要 pnpm 和 Node.js ≥ 22.18.0。已测 Windows / DSH 0.2.1-rc.2，见[支持范围](docs/SUPPORT_MATRIX.md)。
@@ -192,7 +194,7 @@ npm pack
 
 面向以dsh-world为主要养鱼插件的用户，新增单独的可选包 `dsh-body-world-compat`，默认不安装、不启用。在“Body设置 → 插件联动 → dsh-world兼容”绑定一个本DSH世界后，复用原世界的家会话和工作区，停用Body内置自主生活；基础人设、我文件、调度和消息收发继续由世界管理。Body提供身体工具、启用之后的私人消息记录、世界日记来源引用，以及可选成长补充，不修改世界数据库或重复结算世界日志。
 
-可明确绑定主人QQ，使用世界已经配置的原生QQ通道。Body不再同时读取QQ-bridge的同角色私聊；群聊和其他联系人不接入。适配目标为dsh-world 0.8.10，其他版本须验证。仅读取默认日记目录；最近7篇及正在被成长引用的旧日记可供核对。详见[可选包说明](optional/dsh-world-compat/README.md)。
+可明确绑定主人QQ，使用世界已经配置的原生QQ通道。Body不再同时读取QQ-bridge的同角色私聊；群聊和其他联系人不接入。适配目标为dsh-world 0.8.10 和 0.9.9，其他版本须验证。仅读取默认日记目录；最近7篇及正在被成长引用的旧日记可供核对。详见[可选包说明](optional/dsh-world-compat/README.md)。
 
 ## 记忆接入
 

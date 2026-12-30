@@ -1,6 +1,6 @@
 {
   "name": "dsh-body-world-compat",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Body 与 dsh-world 的可选协作适配，不接管世界调度和通信",
   "type": "module",
   "main": "index.js",
